@@ -1,0 +1,491 @@
+{
+  "backend": "mock",
+  "model": "ke-uni-mock",
+  "cases": {
+    "off_by_one_01": "bug.off_by_one",
+    "off_by_one_02": "bug.off_by_one",
+    "null_deref_01": "bug.null_dereference",
+    "memory_leak_01": "bug.memory_leak",
+    "missing_return_01": "bug.missing_return",
+    "array_oob_01": "bug.array_out_of_bounds",
+    "infinite_loop_01": "bug.wrong_loop_condition",
+    "use_after_free_01": "bug.use_after_free",
+    "recursion_no_progress_01": "bug.no_recursive_progress",
+    "correct_sum_01": null,
+    "bubble_sort_oob_01": "bug.off_by_one",
+    "binary_search_wrong_01": "bug.wrong_loop_condition",
+    "factorial_rec_missing_return_01": "bug.missing_return"
+  },
+  "modes": {
+    "rule_only": [
+      {
+        "case_id": "off_by_one_01",
+        "elapsed_seconds": 5.81,
+        "detected_bug": "bug.array_out_of_bounds",
+        "confidence": 0.915,
+        "feedback": "Detected: bug.array_out_of_bounds",
+        "evidence_count": 2,
+        "model_feedback_available": false,
+        "grading_available": true,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "off_by_one_02",
+        "elapsed_seconds": 5.843,
+        "detected_bug": "bug.array_out_of_bounds",
+        "confidence": 0.915,
+        "feedback": "Detected: bug.array_out_of_bounds",
+        "evidence_count": 3,
+        "model_feedback_available": false,
+        "grading_available": true,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "null_deref_01",
+        "elapsed_seconds": 4.494,
+        "detected_bug": "bug.null_dereference",
+        "confidence": 0.904,
+        "feedback": "Detected: bug.null_dereference",
+        "evidence_count": 1,
+        "model_feedback_available": false,
+        "grading_available": null,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "memory_leak_01",
+        "elapsed_seconds": 6.145,
+        "detected_bug": "bug.memory_leak",
+        "confidence": 0.7304,
+        "feedback": "Detected: bug.memory_leak",
+        "evidence_count": 1,
+        "model_feedback_available": false,
+        "grading_available": true,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "missing_return_01",
+        "elapsed_seconds": 5.938,
+        "detected_bug": "bug.missing_return",
+        "confidence": 0.99,
+        "feedback": "Detected: bug.missing_return",
+        "evidence_count": 3,
+        "model_feedback_available": false,
+        "grading_available": true,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "array_oob_01",
+        "elapsed_seconds": 5.972,
+        "detected_bug": "bug.array_out_of_bounds",
+        "confidence": 0.915,
+        "feedback": "Detected: bug.array_out_of_bounds",
+        "evidence_count": 3,
+        "model_feedback_available": false,
+        "grading_available": true,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "infinite_loop_01",
+        "elapsed_seconds": 8.078,
+        "detected_bug": "bug.wrong_loop_condition",
+        "confidence": 0.95,
+        "feedback": "Detected: bug.wrong_loop_condition",
+        "evidence_count": 2,
+        "model_feedback_available": false,
+        "grading_available": true,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "use_after_free_01",
+        "elapsed_seconds": 4.552,
+        "detected_bug": "bug.use_after_free",
+        "confidence": 0.899,
+        "feedback": "Detected: bug.use_after_free",
+        "evidence_count": 2,
+        "model_feedback_available": false,
+        "grading_available": null,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "recursion_no_progress_01",
+        "elapsed_seconds": 6.136,
+        "detected_bug": "bug.no_recursive_progress",
+        "confidence": 0.754,
+        "feedback": "Detected: bug.no_recursive_progress",
+        "evidence_count": 2,
+        "model_feedback_available": false,
+        "grading_available": true,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "correct_sum_01",
+        "elapsed_seconds": 5.882,
+        "detected_bug": null,
+        "confidence": null,
+        "feedback": "No high-confidence bug detected.",
+        "evidence_count": 0,
+        "model_feedback_available": false,
+        "grading_available": true,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "bubble_sort_oob_01",
+        "elapsed_seconds": 5.901,
+        "detected_bug": "bug.array_out_of_bounds",
+        "confidence": 0.915,
+        "feedback": "Detected: bug.array_out_of_bounds",
+        "evidence_count": 3,
+        "model_feedback_available": false,
+        "grading_available": true,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "binary_search_wrong_01",
+        "elapsed_seconds": 8.042,
+        "detected_bug": "bug.infinite_loop",
+        "confidence": 0.7561,
+        "feedback": "Detected: bug.infinite_loop",
+        "evidence_count": 2,
+        "model_feedback_available": false,
+        "grading_available": true,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "factorial_rec_missing_return_01",
+        "elapsed_seconds": 5.927,
+        "detected_bug": "bug.missing_return",
+        "confidence": 0.8932,
+        "feedback": "Detected: bug.missing_return",
+        "evidence_count": 2,
+        "model_feedback_available": false,
+        "grading_available": true,
+        "status": "ok",
+        "detected": true
+      }
+    ],
+    "llm_only": [
+      {
+        "case_id": "off_by_one_01",
+        "elapsed_seconds": 0.0,
+        "detected_bug": null,
+        "feedback": "[mock LLM] no diagnosis",
+        "evidence_count": 0,
+        "status": "mock_abstained",
+        "detected": null
+      },
+      {
+        "case_id": "off_by_one_02",
+        "elapsed_seconds": 0.0,
+        "detected_bug": null,
+        "feedback": "[mock LLM] no diagnosis",
+        "evidence_count": 0,
+        "status": "mock_abstained",
+        "detected": null
+      },
+      {
+        "case_id": "null_deref_01",
+        "elapsed_seconds": 0.0,
+        "detected_bug": null,
+        "feedback": "[mock LLM] no diagnosis",
+        "evidence_count": 0,
+        "status": "mock_abstained",
+        "detected": null
+      },
+      {
+        "case_id": "memory_leak_01",
+        "elapsed_seconds": 0.0,
+        "detected_bug": null,
+        "feedback": "[mock LLM] no diagnosis",
+        "evidence_count": 0,
+        "status": "mock_abstained",
+        "detected": null
+      },
+      {
+        "case_id": "missing_return_01",
+        "elapsed_seconds": 0.0,
+        "detected_bug": null,
+        "feedback": "[mock LLM] no diagnosis",
+        "evidence_count": 0,
+        "status": "mock_abstained",
+        "detected": null
+      },
+      {
+        "case_id": "array_oob_01",
+        "elapsed_seconds": 0.0,
+        "detected_bug": null,
+        "feedback": "[mock LLM] no diagnosis",
+        "evidence_count": 0,
+        "status": "mock_abstained",
+        "detected": null
+      },
+      {
+        "case_id": "infinite_loop_01",
+        "elapsed_seconds": 0.0,
+        "detected_bug": null,
+        "feedback": "[mock LLM] no diagnosis",
+        "evidence_count": 0,
+        "status": "mock_abstained",
+        "detected": null
+      },
+      {
+        "case_id": "use_after_free_01",
+        "elapsed_seconds": 0.0,
+        "detected_bug": null,
+        "feedback": "[mock LLM] no diagnosis",
+        "evidence_count": 0,
+        "status": "mock_abstained",
+        "detected": null
+      },
+      {
+        "case_id": "recursion_no_progress_01",
+        "elapsed_seconds": 0.0,
+        "detected_bug": null,
+        "feedback": "[mock LLM] no diagnosis",
+        "evidence_count": 0,
+        "status": "mock_abstained",
+        "detected": null
+      },
+      {
+        "case_id": "correct_sum_01",
+        "elapsed_seconds": 0.0,
+        "detected_bug": null,
+        "feedback": "[mock LLM] no diagnosis",
+        "evidence_count": 0,
+        "status": "mock_abstained",
+        "detected": null
+      },
+      {
+        "case_id": "bubble_sort_oob_01",
+        "elapsed_seconds": 0.0,
+        "detected_bug": null,
+        "feedback": "[mock LLM] no diagnosis",
+        "evidence_count": 0,
+        "status": "mock_abstained",
+        "detected": null
+      },
+      {
+        "case_id": "binary_search_wrong_01",
+        "elapsed_seconds": 0.0,
+        "detected_bug": null,
+        "feedback": "[mock LLM] no diagnosis",
+        "evidence_count": 0,
+        "status": "mock_abstained",
+        "detected": null
+      },
+      {
+        "case_id": "factorial_rec_missing_return_01",
+        "elapsed_seconds": 0.0,
+        "detected_bug": null,
+        "feedback": "[mock LLM] no diagnosis",
+        "evidence_count": 0,
+        "status": "mock_abstained",
+        "detected": null
+      }
+    ],
+    "hybrid": [
+      {
+        "case_id": "off_by_one_01",
+        "elapsed_seconds": 5.888,
+        "detected_bug": "bug.array_out_of_bounds",
+        "confidence": 0.915,
+        "feedback": "Diagnosis: [mock] see rule-based diagnosis\nWhy this is wrong: [mock]\nConsequence: [mock]\nNext repair step: [mock]",
+        "evidence_count": 2,
+        "model_feedback_available": true,
+        "grading_available": true,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "off_by_one_02",
+        "elapsed_seconds": 5.863,
+        "detected_bug": "bug.array_out_of_bounds",
+        "confidence": 0.915,
+        "feedback": "Diagnosis: [mock] see rule-based diagnosis\nWhy this is wrong: [mock]\nConsequence: [mock]\nNext repair step: [mock]",
+        "evidence_count": 3,
+        "model_feedback_available": true,
+        "grading_available": true,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "null_deref_01",
+        "elapsed_seconds": 4.771,
+        "detected_bug": "bug.null_dereference",
+        "confidence": 0.904,
+        "feedback": "Diagnosis: [mock] see rule-based diagnosis\nWhy this is wrong: [mock]\nConsequence: [mock]\nNext repair step: [mock]",
+        "evidence_count": 1,
+        "model_feedback_available": true,
+        "grading_available": null,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "memory_leak_01",
+        "elapsed_seconds": 6.099,
+        "detected_bug": "bug.memory_leak",
+        "confidence": 0.7304,
+        "feedback": "Diagnosis: [mock] see rule-based diagnosis\nWhy this is wrong: [mock]\nConsequence: [mock]\nNext repair step: [mock]",
+        "evidence_count": 1,
+        "model_feedback_available": true,
+        "grading_available": true,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "missing_return_01",
+        "elapsed_seconds": 5.891,
+        "detected_bug": "bug.missing_return",
+        "confidence": 0.99,
+        "feedback": "Diagnosis: [mock] see rule-based diagnosis\nWhy this is wrong: [mock]\nConsequence: [mock]\nNext repair step: [mock]",
+        "evidence_count": 3,
+        "model_feedback_available": true,
+        "grading_available": true,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "array_oob_01",
+        "elapsed_seconds": 6.115,
+        "detected_bug": "bug.array_out_of_bounds",
+        "confidence": 0.915,
+        "feedback": "Diagnosis: [mock] see rule-based diagnosis\nWhy this is wrong: [mock]\nConsequence: [mock]\nNext repair step: [mock]",
+        "evidence_count": 3,
+        "model_feedback_available": true,
+        "grading_available": true,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "infinite_loop_01",
+        "elapsed_seconds": 8.052,
+        "detected_bug": "bug.wrong_loop_condition",
+        "confidence": 0.95,
+        "feedback": "Diagnosis: [mock] see rule-based diagnosis\nWhy this is wrong: [mock]\nConsequence: [mock]\nNext repair step: [mock]",
+        "evidence_count": 2,
+        "model_feedback_available": true,
+        "grading_available": true,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "use_after_free_01",
+        "elapsed_seconds": 4.592,
+        "detected_bug": "bug.use_after_free",
+        "confidence": 0.899,
+        "feedback": "Diagnosis: [mock] see rule-based diagnosis\nWhy this is wrong: [mock]\nConsequence: [mock]\nNext repair step: [mock]",
+        "evidence_count": 2,
+        "model_feedback_available": true,
+        "grading_available": null,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "recursion_no_progress_01",
+        "elapsed_seconds": 5.988,
+        "detected_bug": "bug.no_recursive_progress",
+        "confidence": 0.754,
+        "feedback": "Diagnosis: [mock] see rule-based diagnosis\nWhy this is wrong: [mock]\nConsequence: [mock]\nNext repair step: [mock]",
+        "evidence_count": 2,
+        "model_feedback_available": true,
+        "grading_available": true,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "correct_sum_01",
+        "elapsed_seconds": 5.919,
+        "detected_bug": null,
+        "confidence": null,
+        "feedback": "Diagnosis: [mock] see rule-based diagnosis\nWhy this is wrong: [mock]\nConsequence: [mock]\nNext repair step: [mock]",
+        "evidence_count": 0,
+        "model_feedback_available": true,
+        "grading_available": true,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "bubble_sort_oob_01",
+        "elapsed_seconds": 5.855,
+        "detected_bug": "bug.array_out_of_bounds",
+        "confidence": 0.915,
+        "feedback": "Diagnosis: [mock] see rule-based diagnosis\nWhy this is wrong: [mock]\nConsequence: [mock]\nNext repair step: [mock]",
+        "evidence_count": 3,
+        "model_feedback_available": true,
+        "grading_available": true,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "binary_search_wrong_01",
+        "elapsed_seconds": 7.882,
+        "detected_bug": "bug.infinite_loop",
+        "confidence": 0.7561,
+        "feedback": "Diagnosis: [mock] see rule-based diagnosis\nWhy this is wrong: [mock]\nConsequence: [mock]\nNext repair step: [mock]",
+        "evidence_count": 2,
+        "model_feedback_available": true,
+        "grading_available": true,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "factorial_rec_missing_return_01",
+        "elapsed_seconds": 6.0,
+        "detected_bug": "bug.missing_return",
+        "confidence": 0.8932,
+        "feedback": "Diagnosis: [mock] see rule-based diagnosis\nWhy this is wrong: [mock]\nConsequence: [mock]\nNext repair step: [mock]",
+        "evidence_count": 2,
+        "model_feedback_available": true,
+        "grading_available": true,
+        "status": "ok",
+        "detected": true
+      }
+    ]
+  },
+  "summary": {
+    "rule_only": {
+      "correct": 13,
+      "scored": 13,
+      "total": 13,
+      "errors": 0,
+      "model_feedback_failures": 0,
+      "accuracy": 1.0,
+      "scored_accuracy": 1.0,
+      "grading_unavailable": 0,
+      "mean_seconds": 6.055384615384615
+    },
+    "llm_only": {
+      "correct": 0,
+      "scored": 0,
+      "total": 13,
+      "errors": 0,
+      "model_feedback_failures": 0,
+      "accuracy": null,
+      "scored_accuracy": null,
+      "grading_unavailable": 0,
+      "mean_seconds": 0.0
+    },
+    "hybrid": {
+      "correct": 13,
+      "scored": 13,
+      "total": 13,
+      "errors": 0,
+      "model_feedback_failures": 0,
+      "accuracy": 1.0,
+      "scored_accuracy": 1.0,
+      "grading_unavailable": 0,
+      "mean_seconds": 6.070384615384615
+    }
+  }
+}

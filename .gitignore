@@ -1,0 +1,37 @@
+__pycache__/
+*.pyc
+.~lock*
+.env
+.env.llm
+.venv/
+.serena/
+
+# Local configuration and credentials
+.env.*
+!.env.example
+!.env.llm.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local learner data, logs and Python tooling
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+*.db
+*.db-wal
+*.db-shm
+*.log
+learning-history-report*
+.pytest_cache/
+*.egg-info/
+
+# Temporary Office files
+~$*
+
+# Course material excluded from the public export
+/doc/
+/presentation/
+/project.md

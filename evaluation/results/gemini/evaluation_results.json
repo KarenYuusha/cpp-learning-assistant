@@ -1,0 +1,491 @@
+{
+  "backend": "gemini",
+  "model": "gemini-3.1-flash-lite",
+  "cases": {
+    "off_by_one_01": "bug.off_by_one",
+    "off_by_one_02": "bug.off_by_one",
+    "null_deref_01": "bug.null_dereference",
+    "memory_leak_01": "bug.memory_leak",
+    "missing_return_01": "bug.missing_return",
+    "array_oob_01": "bug.array_out_of_bounds",
+    "infinite_loop_01": "bug.wrong_loop_condition",
+    "use_after_free_01": "bug.use_after_free",
+    "recursion_no_progress_01": "bug.no_recursive_progress",
+    "correct_sum_01": null,
+    "bubble_sort_oob_01": "bug.off_by_one",
+    "binary_search_wrong_01": "bug.wrong_loop_condition",
+    "factorial_rec_missing_return_01": "bug.missing_return"
+  },
+  "modes": {
+    "rule_only": [
+      {
+        "case_id": "off_by_one_01",
+        "elapsed_seconds": 6.315,
+        "detected_bug": "bug.array_out_of_bounds",
+        "confidence": 0.8173,
+        "feedback": "Detected: bug.array_out_of_bounds",
+        "evidence_count": 1,
+        "model_feedback_available": false,
+        "grading_available": true,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "off_by_one_02",
+        "elapsed_seconds": 6.11,
+        "detected_bug": "bug.array_out_of_bounds",
+        "confidence": 0.8173,
+        "feedback": "Detected: bug.array_out_of_bounds",
+        "evidence_count": 3,
+        "model_feedback_available": false,
+        "grading_available": true,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "null_deref_01",
+        "elapsed_seconds": 4.576,
+        "detected_bug": "bug.null_dereference",
+        "confidence": 0.904,
+        "feedback": "Detected: bug.null_dereference",
+        "evidence_count": 1,
+        "model_feedback_available": false,
+        "grading_available": null,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "memory_leak_01",
+        "elapsed_seconds": 6.239,
+        "detected_bug": "bug.memory_leak",
+        "confidence": 0.7304,
+        "feedback": "Detected: bug.memory_leak",
+        "evidence_count": 3,
+        "model_feedback_available": false,
+        "grading_available": true,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "missing_return_01",
+        "elapsed_seconds": 5.969,
+        "detected_bug": "bug.missing_return",
+        "confidence": 0.8932,
+        "feedback": "Detected: bug.missing_return",
+        "evidence_count": 2,
+        "model_feedback_available": false,
+        "grading_available": true,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "array_oob_01",
+        "elapsed_seconds": 5.854,
+        "detected_bug": "bug.array_out_of_bounds",
+        "confidence": 0.8173,
+        "feedback": "Detected: bug.array_out_of_bounds",
+        "evidence_count": 2,
+        "model_feedback_available": false,
+        "grading_available": true,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "infinite_loop_01",
+        "elapsed_seconds": 7.916,
+        "detected_bug": "bug.wrong_loop_condition",
+        "confidence": 0.95,
+        "feedback": "Detected: bug.wrong_loop_condition",
+        "evidence_count": 2,
+        "model_feedback_available": false,
+        "grading_available": true,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "use_after_free_01",
+        "elapsed_seconds": 4.486,
+        "detected_bug": "bug.use_after_free",
+        "confidence": 0.899,
+        "feedback": "Detected: bug.use_after_free",
+        "evidence_count": 2,
+        "model_feedback_available": false,
+        "grading_available": null,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "recursion_no_progress_01",
+        "elapsed_seconds": 5.801,
+        "detected_bug": "bug.no_recursive_progress",
+        "confidence": 0.754,
+        "feedback": "Detected: bug.no_recursive_progress",
+        "evidence_count": 2,
+        "model_feedback_available": false,
+        "grading_available": true,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "correct_sum_01",
+        "elapsed_seconds": 5.797,
+        "detected_bug": null,
+        "confidence": null,
+        "feedback": "No high-confidence bug detected.",
+        "evidence_count": 0,
+        "model_feedback_available": false,
+        "grading_available": true,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "bubble_sort_oob_01",
+        "elapsed_seconds": 5.819,
+        "detected_bug": "bug.array_out_of_bounds",
+        "confidence": 0.8173,
+        "feedback": "Detected: bug.array_out_of_bounds",
+        "evidence_count": 2,
+        "model_feedback_available": false,
+        "grading_available": true,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "binary_search_wrong_01",
+        "elapsed_seconds": 7.907,
+        "detected_bug": "bug.infinite_loop",
+        "confidence": 0.7561,
+        "feedback": "Detected: bug.infinite_loop",
+        "evidence_count": 2,
+        "model_feedback_available": false,
+        "grading_available": true,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "factorial_rec_missing_return_01",
+        "elapsed_seconds": 5.789,
+        "detected_bug": "bug.missing_return",
+        "confidence": 0.8932,
+        "feedback": "Detected: bug.missing_return",
+        "evidence_count": 2,
+        "model_feedback_available": false,
+        "grading_available": true,
+        "status": "ok",
+        "detected": true
+      }
+    ],
+    "llm_only": [
+      {
+        "case_id": "off_by_one_01",
+        "elapsed_seconds": 1.184,
+        "detected_bug": "bug.off_by_one",
+        "feedback": "The loop condition 'i <= n' causes an out-of-bounds access when 'i' reaches 5, as the array 'a' has indices from 0 to 4. This results in undefined behavior.",
+        "evidence_count": 0,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "off_by_one_02",
+        "elapsed_seconds": 1.089,
+        "detected_bug": "bug.array_out_of_bounds",
+        "feedback": "The loop iterates from i = 1 to 4. Since the array indices are 0-based, accessing arr[4] leads to an out-of-bounds read, and the loop skips the first element (arr[0]).",
+        "evidence_count": 0,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "null_deref_01",
+        "elapsed_seconds": 0.902,
+        "detected_bug": "bug.null_dereference",
+        "feedback": "The code initializes the pointer 'p' to 'nullptr' and immediately attempts to dereference it by assigning 42 to '*p'. This results in undefined behavior, specifically a null pointer dereference.",
+        "evidence_count": 0,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "memory_leak_01",
+        "elapsed_seconds": 0.894,
+        "detected_bug": "bug.memory_leak",
+        "feedback": "The program allocates dynamic memory using 'new int[10]' but fails to deallocate it with 'delete[] a', leading to a memory leak.",
+        "evidence_count": 0,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "missing_return_01",
+        "elapsed_seconds": 19.661,
+        "detected_bug": "bug.missing_return",
+        "feedback": "The function 'add' is declared to return an 'int' but fails to provide a return statement for the calculated value, resulting in undefined behavior when the function is called.",
+        "evidence_count": 0,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "array_oob_01",
+        "elapsed_seconds": 1.597,
+        "detected_bug": "bug.off_by_one",
+        "feedback": "The loop condition 'i <= 5' causes the program to access 'a[5]', which is out of bounds for an array of size 5 (valid indices are 0 to 4).",
+        "evidence_count": 0,
+        "status": "ok",
+        "detected": false
+      },
+      {
+        "case_id": "infinite_loop_01",
+        "elapsed_seconds": 3.087,
+        "detected_bug": "bug.missing_loop_update",
+        "feedback": "The loop condition 'i < 5' will always be true because the variable 'i' is never incremented inside the while loop, leading to an infinite loop and potentially printing '0' indefinitely.",
+        "evidence_count": 0,
+        "status": "ok",
+        "detected": false
+      },
+      {
+        "case_id": "use_after_free_01",
+        "elapsed_seconds": 2.406,
+        "detected_bug": "bug.use_after_free",
+        "feedback": "The code accesses the memory address stored in pointer 'p' after the memory has already been deallocated by the 'delete p' statement, which results in undefined behavior.",
+        "evidence_count": 0,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "recursion_no_progress_01",
+        "elapsed_seconds": 1.175,
+        "detected_bug": "bug.wrong_base_case",
+        "feedback": "The recursive factorial function lacks a base case (e.g., if n == 0 or n == 1 return 1), which causes it to enter infinite recursion until it encounters a stack overflow error.",
+        "evidence_count": 0,
+        "status": "ok",
+        "detected": false
+      },
+      {
+        "case_id": "correct_sum_01",
+        "elapsed_seconds": 5.65,
+        "detected_bug": null,
+        "feedback": "The code correctly calculates the sum of the array elements. The loop runs from i=0 to i < 5, which correctly covers all indices of the 5-element array.",
+        "evidence_count": 0,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "bubble_sort_oob_01",
+        "elapsed_seconds": 0.906,
+        "detected_bug": "bug.array_out_of_bounds",
+        "feedback": "The inner loop condition 'j <= n - 1' causes the program to access 'a[j + 1]' when 'j = n - 1', resulting in 'a[n]', which is out of bounds for an array of size 5.",
+        "evidence_count": 0,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "binary_search_wrong_01",
+        "elapsed_seconds": 1.423,
+        "detected_bug": "bug.infinite_loop",
+        "feedback": "The binary search implementation is incorrect. Specifically, setting 'right = mid' instead of 'right = mid - 1' when a[mid] > x creates an infinite loop when the element is not found and the range narrows to a single element. Additionally, the initial right index 'n' causes an out-of-bounds access when mid is calculated as n/2 or eventually becomes n.",
+        "evidence_count": 0,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "factorial_rec_missing_return_01",
+        "elapsed_seconds": 2.847,
+        "detected_bug": "bug.missing_return",
+        "feedback": "The function 'factorial' calculates the result correctly in the recursive step but lacks a return statement for the 'n * factorial(n - 1)' path, leading to undefined behavior because the function fails to return a value when n > 1.",
+        "evidence_count": 0,
+        "status": "ok",
+        "detected": true
+      }
+    ],
+    "hybrid": [
+      {
+        "case_id": "off_by_one_01",
+        "elapsed_seconds": 8.075,
+        "detected_bug": "bug.array_out_of_bounds",
+        "confidence": 0.8173,
+        "feedback": "Diagnosis: Mã nguồn của bạn gặp lỗi truy cập ngoài phạm vi mảng (out of bounds).\nWhy this is wrong: Mảng 'a' có 5 phần tử với các chỉ số hợp lệ từ 0 đến 4, nhưng vòng lặp của bạn lại chạy đến chỉ số 5 do sử dụng toán tử '<='.\nConsequence: Việc truy cập chỉ số 5 vượt quá bộ nhớ được cấp phát cho mảng, gây ra hành vi không xác định dù chương trình hiện tại có thể hiển thị kết quả đúng.\nNext repair step: Thay đổi điều kiện của vòng lặp để đảm bảo chỉ số luôn nhỏ hơn kích thước mảng.\nCandidate actio",
+        "evidence_count": 1,
+        "model_feedback_available": true,
+        "grading_available": true,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "off_by_one_02",
+        "elapsed_seconds": 8.042,
+        "detected_bug": "bug.array_out_of_bounds",
+        "confidence": 0.8173,
+        "feedback": "Diagnosis: Bạn đã gặp lỗi truy cập mảng ngoài phạm vi và bỏ qua phần tử đầu tiên của mảng.\nWhy this is wrong: Mảng trong C++ có các chỉ số từ 0 đến n-1, nhưng vòng lặp của bạn bắt đầu từ 1 và chạy đến n, dẫn đến việc bỏ qua arr[0] và truy cập vào ô nhớ không hợp lệ arr[4].\nConsequence: Chương trình của bạn xuất ra các giá trị không mong muốn và có thể gây ra lỗi runtime do truy cập vào bộ nhớ ngoài phạm vi được cấp phát.\nNext repair step: Bạn cần chỉnh sửa lại chỉ số bắt đầu và điều kiện kết thú",
+        "evidence_count": 3,
+        "model_feedback_available": true,
+        "grading_available": true,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "null_deref_01",
+        "elapsed_seconds": 6.34,
+        "detected_bug": "bug.null_dereference",
+        "confidence": 0.904,
+        "feedback": "Diagnosis: Lỗi truy cập con trỏ rỗng (null pointer dereference).\nWhy this is wrong: Con trỏ 'p' được khởi tạo là 'nullptr', nhưng chương trình cố gắng ghi giá trị vào vùng nhớ mà con trỏ đang trỏ đến trước khi cấp phát bộ nhớ cho nó.\nConsequence: Chương trình sẽ gây ra lỗi vi phạm bộ nhớ (segmentation fault) khi thực thi.\nNext repair step: Bạn cần cấp phát bộ nhớ cho con trỏ bằng toán tử 'new' hoặc trỏ nó vào một biến hợp lệ trước khi thực hiện thao tác giải tham chiếu.\nCandidate actions\n- Cấp p",
+        "evidence_count": 1,
+        "model_feedback_available": true,
+        "grading_available": null,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "memory_leak_01",
+        "elapsed_seconds": 65.66,
+        "detected_bug": "bug.memory_leak",
+        "confidence": 0.7304,
+        "feedback": "Diagnosis: Chương trình của bạn bị rò rỉ bộ nhớ vì thiếu lệnh giải phóng tài nguyên.\nWhy this is wrong: Bạn đã cấp phát bộ nhớ động bằng toán tử 'new' nhưng không thực hiện giải phóng bằng 'delete' trước khi kết thúc hàm main.\nConsequence: Bộ nhớ đã cấp phát không được trả lại cho hệ điều hành, dẫn đến tình trạng rò rỉ bộ nhớ (memory leak) trong quá trình thực thi.\nNext repair step: Thêm lệnh delete[] a để giải phóng mảng đã cấp phát trước khi thoát khỏi chương trình.\nCandidate actions\n- Thêm lệ",
+        "evidence_count": 3,
+        "model_feedback_available": true,
+        "grading_available": true,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "missing_return_01",
+        "elapsed_seconds": 10.116,
+        "detected_bug": "bug.missing_return",
+        "confidence": 0.8932,
+        "feedback": "Diagnosis: Hàm add được khai báo trả về kiểu int nhưng thiếu câu lệnh return để cung cấp kết quả.\nWhy this is wrong: Trong C++, một hàm có kiểu trả về không phải void phải luôn trả về giá trị thông qua câu lệnh return.\nConsequence: Chương trình không xác định được giá trị trả về, dẫn đến lỗi runtime khi chạy.\nNext repair step: Thêm câu lệnh return c; ở cuối hàm add.\nCandidate actions\n- Thêm 'return c;' ngay sau dòng 'int c = a + b;'",
+        "evidence_count": 2,
+        "model_feedback_available": true,
+        "grading_available": true,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "array_oob_01",
+        "elapsed_seconds": 7.444,
+        "detected_bug": "bug.array_out_of_bounds",
+        "confidence": 0.8173,
+        "feedback": "Diagnosis: Mảng truy cập vượt quá giới hạn cho phép.\nWhy this is wrong: Vòng lặp for sử dụng điều kiện i <= 5, khiến chỉ số i đạt tới 5 là vị trí nằm ngoài phạm vi của mảng a có 5 phần tử (chỉ số hợp lệ từ 0 đến 4).\nConsequence: Chương trình in ra giá trị rác tại vị trí bộ nhớ không thuộc mảng thay vì chỉ dừng lại ở phần tử cuối cùng.\nNext repair step: Thay đổi điều kiện dừng của vòng lặp từ i <= 5 thành i < 5 để đảm bảo chỉ số luôn nằm trong phạm vi cho phép.\nCandidate actions\n- Thay điều kiện ",
+        "evidence_count": 2,
+        "model_feedback_available": true,
+        "grading_available": true,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "infinite_loop_01",
+        "elapsed_seconds": 10.698,
+        "detected_bug": "bug.wrong_loop_condition",
+        "confidence": 0.95,
+        "feedback": "Diagnosis: The program suffers from an infinite loop because the control variable 'i' is never updated within the loop body.\nWhy this is wrong: While the condition 'i < 5' is correct, the value of 'i' remains zero indefinitely because there is no increment operation such as 'i++' inside the while block.\nConsequence: The program enters an infinite loop, causing a timeout and preventing the output of the expected range of numbers.\nNext repair step: Add an increment statement to update the loop con",
+        "evidence_count": 2,
+        "model_feedback_available": true,
+        "grading_available": true,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "use_after_free_01",
+        "elapsed_seconds": 8.781,
+        "detected_bug": "bug.use_after_free",
+        "confidence": 0.899,
+        "feedback": "Diagnosis: Sử dụng con trỏ sau khi đã giải phóng bộ nhớ (use-after-free).\nWhy this is wrong: Chương trình cố gắng truy cập giá trị tại con trỏ p sau khi đã gọi delete p, hành vi này là không xác định.\nConsequence: Chương trình có thể gặp lỗi runtime như truy cập vùng nhớ không hợp lệ hoặc in ra giá trị rác.\nNext repair step: Di chuyển lệnh in giá trị lên trước khi thực hiện delete p.\nCandidate actions\n- Chuyển lệnh std::cout << *p; lên trước dòng delete p;\n- Xóa dòng lệnh truy cập bộ nhớ sau khi",
+        "evidence_count": 2,
+        "model_feedback_available": true,
+        "grading_available": null,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "recursion_no_progress_01",
+        "elapsed_seconds": 29.515,
+        "detected_bug": "bug.no_recursive_progress",
+        "confidence": 0.754,
+        "feedback": "Diagnosis: Hàm factorial thiếu điều kiện dừng (base case) nên xảy ra đệ quy vô hạn.\nWhy this is wrong: Hàm gọi lại chính nó với n-1 mà không kiểm tra xem n đã bằng 0 hoặc 1 hay chưa.\nConsequence: Chương trình bị lỗi tràn ngăn xếp (stack overflow) dẫn đến crash khi chạy.\nNext repair step: Thêm một câu lệnh điều kiện để dừng đệ quy khi n đạt đến giá trị 0 hoặc 1.\nCandidate actions\n- Thêm 'if (n <= 1) return 1;' vào ngay đầu hàm factorial.",
+        "evidence_count": 2,
+        "model_feedback_available": true,
+        "grading_available": true,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "correct_sum_01",
+        "elapsed_seconds": 7.606,
+        "detected_bug": null,
+        "confidence": null,
+        "feedback": "No high-confidence bug detected. (LLM feedback unavailable.)",
+        "evidence_count": 0,
+        "model_feedback_available": false,
+        "grading_available": true,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "bubble_sort_oob_01",
+        "elapsed_seconds": 9.163,
+        "detected_bug": "bug.array_out_of_bounds",
+        "confidence": 0.8173,
+        "feedback": "Diagnosis: Mảng bị truy cập vượt quá phạm vi cho phép tại vị trí j + 1.\nWhy this is wrong: Vòng lặp bên trong chạy đến j = n - 1, khiến a[j + 1] truy cập tới a[n], nằm ngoài giới hạn hợp lệ của mảng a[0...4].\nConsequence: Chương trình thực hiện truy cập bộ nhớ không hợp lệ, dẫn đến kết quả sắp xếp không chính xác.\nNext repair step: Điều chỉnh giới hạn vòng lặp bên trong để ngăn chặn việc truy cập phần tử ngoài phạm vi.\nCandidate actions\n- Thay đổi điều kiện vòng lặp bên trong từ j <= n - 1 thành",
+        "evidence_count": 2,
+        "model_feedback_available": true,
+        "grading_available": true,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "binary_search_wrong_01",
+        "elapsed_seconds": 9.915,
+        "detected_bug": "bug.infinite_loop",
+        "confidence": 0.7561,
+        "feedback": "Diagnosis: Vòng lặp trong thuật toán tìm kiếm nhị phân bị rơi vào trạng thái vô tận.\nWhy this is wrong: Khi 'a[mid] > x', biến 'right' được gán bằng 'mid', khiến vòng lặp không thể kết thúc khi 'left' bằng 'right' do điều kiện dừng 'left <= right' luôn thỏa mãn.\nConsequence: Chương trình vượt quá giới hạn thời gian chạy (timeout) do vòng lặp bị kẹt.\nNext repair step: Thay đổi logic cập nhật biên 'right' để thu hẹp phạm vi tìm kiếm một cách hợp lệ.\nCandidate actions\n- Thay đổi dòng 'right = mid' ",
+        "evidence_count": 2,
+        "model_feedback_available": true,
+        "grading_available": true,
+        "status": "ok",
+        "detected": true
+      },
+      {
+        "case_id": "factorial_rec_missing_return_01",
+        "elapsed_seconds": 7.389,
+        "detected_bug": "bug.missing_return",
+        "confidence": 0.8932,
+        "feedback": "Diagnosis: Hàm factorial thiếu câu lệnh return trong trường hợp n > 1.\nWhy this is wrong: Khi n > 1, chương trình tính toán 'result' nhưng không trả về giá trị đó cho nơi gọi hàm.\nConsequence: Chương trình thực thi không xác định và gây ra lỗi runtime khi truy cập giá trị trả về.\nNext repair step: Bạn cần thêm từ khóa 'return' trước biến 'result' để hàm trả về giá trị tính toán được.\nCandidate actions\n- Thêm câu lệnh 'return result;' vào cuối hàm factorial.",
+        "evidence_count": 2,
+        "model_feedback_available": true,
+        "grading_available": true,
+        "status": "ok",
+        "detected": true
+      }
+    ]
+  },
+  "summary": {
+    "rule_only": {
+      "correct": 13,
+      "scored": 13,
+      "total": 13,
+      "errors": 0,
+      "model_feedback_failures": 0,
+      "accuracy": 1.0,
+      "scored_accuracy": 1.0,
+      "grading_unavailable": 0,
+      "mean_seconds": 6.0444615384615386
+    },
+    "llm_only": {
+      "correct": 10,
+      "scored": 13,
+      "total": 13,
+      "errors": 0,
+      "model_feedback_failures": 0,
+      "accuracy": 0.7692307692307693,
+      "scored_accuracy": 0.7692307692307693,
+      "grading_unavailable": 0,
+      "mean_seconds": 3.293923076923077
+    },
+    "hybrid": {
+      "correct": 13,
+      "scored": 13,
+      "total": 13,
+      "errors": 0,
+      "model_feedback_failures": 1,
+      "accuracy": 1.0,
+      "scored_accuracy": 1.0,
+      "grading_unavailable": 0,
+      "mean_seconds": 14.51876923076923
+    }
+  }
+}

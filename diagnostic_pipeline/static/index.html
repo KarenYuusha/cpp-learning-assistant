@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>C++ Learning Assistant — BDTT Project</title>
+  <link rel="stylesheet" href="/static/styles.css?v=skill-profile" />
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <h1>C++ Learning Assistant</h1>
+      <p>Hệ thống hỗ trợ giải bài tập lập trình có hướng dẫn từng bước — BDTT Project 1</p>
+      <p class="hero-sub">Nhập đề bài và mã nguồn C/C++ để nhận chẩn đoán lỗi và hướng dẫn sửa từng bước.</p>
+    </section>
+
+    <section class="grid">
+      <form id="diagnose-form" class="card form-card">
+        <label for="problem_selector">📚 Chọn bài tập từ CSDL tri thức</label>
+        <select id="problem_selector">
+          <option value="">-- Tự nhập đề bài --</option>
+        </select>
+
+        <section id="topic-progress" class="topic-progress" aria-labelledby="topic-progress-title" hidden>
+          <h3 id="topic-progress-title" class="section-title"></h3>
+          <p id="topic-progress-values" aria-live="polite"></p>
+        </section>
+
+        <details id="learning-history" class="learning-history" hidden>
+          <summary>Lịch sử nộp bài</summary>
+          <p id="learning-history-status" class="result-meta" role="status"></p>
+          <ol id="learning-history-list"></ol>
+        </details>
+
+        <button id="open-skill-profile" class="profile-trigger" type="button" aria-haspopup="dialog">
+          Hồ sơ năng lực
+        </button>
+
+        <label for="problem_statement">Đề bài</label>
+        <textarea id="problem_statement" rows="4" placeholder="Mô tả bài toán lập trình..." required>Tính tổng n phần tử mảng</textarea>
+
+        <label for="source_code">Mã nguồn C/C++</label>
+        <div class="source-editor" id="source-editor">
+          <div class="source-gutter" aria-hidden="true"><pre id="source-line-numbers"></pre></div>
+          <textarea id="source_code" rows="14" wrap="off" placeholder="Dán mã C/C++" required spellcheck="false">#include &lt;iostream&gt;
+int main() {
+    int n = 5;
+    int a[5] = {1, 2, 3, 4, 5};
+    int sum = 0;
+    for (int i = 0; i &lt;= n; ++i) {
+        sum += a[i];
+    }
+    std::cout &lt;&lt; sum;
+}</textarea>
+        </div>
+
+        <details>
+          <summary>Ca kiểm thử (tùy chọn)</summary>
+          <label for="test_input">Dữ liệu đầu vào</label>
+          <textarea id="test_input" rows="2" placeholder="(để trống nếu không có)"></textarea>
+          <label for="expected_output">Kết quả mong đợi</label>
+          <textarea id="expected_output" rows="2" placeholder="Kết quả mong đợi">15</textarea>
+        </details>
+
+        <label for="llm-backend">Phản hồi LLM</label>
+        <select id="llm-backend">
+          <option value="">Rule-only</option>
+          <option value="local">Ollama Local</option>
+          <option value="gemini">Google Gemini</option>
+        </select>
+        <div id="llm-model-field" class="llm-model-field" hidden>
+          <label for="llm-model">Model</label>
+          <select id="llm-model" aria-describedby="llm-model-status llm-gemini-note" disabled></select>
+          <p id="llm-model-status" class="hero-sub" role="status"></p>
+          <p id="llm-gemini-note" class="hero-sub" hidden>Mã nguồn, ngữ cảnh chẩn đoán và tin nhắn chat được gửi đến Google Gemini khi dùng chế độ này.</p>
+        </div>
+
+        <div class="actions">
+          <button type="submit">🔍 Chẩn đoán</button>
+          <button type="button" id="clear-output">Xóa kết quả</button>
+        </div>
+      </form>
+
+      <section class="card result-card">
+        <div class="result-header">
+          <h2>Kết quả chẩn đoán</h2>
+          <span id="status" class="status" role="status">Sẵn sàng</span>
+        </div>
+
+        <div id="summary" class="summary"></div>
+
+        <div id="hint-home">
+          <section id="adaptive-hint" aria-label="Gợi ý theo mức độ thành thạo" hidden>
+            <p id="hint-text" aria-live="polite"></p>
+            <p id="hint-history-status" class="result-meta" role="status"></p>
+            <div class="actions">
+              <button type="button" id="more-help">Gợi ý thêm</button>
+            </div>
+          </section>
+        </div>
+
+        <section id="learning-path" aria-labelledby="learning-path-heading" hidden>
+          <h3 id="learning-path-heading" class="section-title">Lộ trình học</h3>
+          <strong id="learning-path-title"></strong>
+          <p id="learning-path-description"></p>
+        </section>
+
+        <section id="concept-map" aria-labelledby="concept-map-heading" hidden>
+          <h3 id="concept-map-heading" class="section-title">Bản đồ khái niệm</h3>
+          <ul id="concept-relationships" class="concept-relationships"></ul>
+          <details id="concept-more" hidden>
+            <summary>Xem thêm</summary>
+            <ul id="concept-extra-relationships" class="concept-relationships"></ul>
+          </details>
+        </section>
+
+        <section id="assistant-chat" class="assistant-chat" aria-labelledby="assistant-heading" hidden>
+          <h3 id="assistant-heading" class="section-title">Chat với trợ lý</h3>
+          <p class="result-meta">Trợ lý dùng mã nguồn của lượt chấm này. Hãy chấm lại nếu bạn sửa mã.</p>
+          <ul id="assistant-log" class="assistant-log" role="log" aria-live="polite"></ul>
+          <form id="assistant-form" class="actions">
+            <input id="assistant-question" aria-label="Câu hỏi cho trợ lý" placeholder="Ví dụ: Độ phức tạp là bao nhiêu?" maxlength="1000" required>
+            <button type="submit" id="assistant-submit">Gửi</button>
+          </form>
+          <p id="assistant-status" class="result-meta" role="status"></p>
+        </section>
+
+        <details id="diagnosis-details" hidden>
+          <summary>Chi tiết chẩn đoán và hướng sửa</summary>
+          <div id="diagnosis-meta"></div>
+
+          <section id="feedback-panel" hidden>
+            <h3 class="section-title">Giải thích từ model</h3>
+            <pre id="feedback" class="feedback model-feedback"></pre>
+          </section>
+
+          <section id="evidence-panel" hidden>
+            <h3 class="section-title">Bằng chứng</h3>
+            <div id="evidence" class="evidence"></div>
+          </section>
+
+          <section id="repair-panel" hidden>
+            <h3 class="section-title">Các bước kiểm tra và sửa</h3>
+            <ol id="repair-steps" class="repair-steps"></ol>
+          </section>
+
+          <section id="semantic-panel" hidden>
+            <h3 class="section-title">Nhận xét bổ sung</h3>
+            <ul id="semantic-notes"></ul>
+          </section>
+        </details>
+
+        <details id="problem-info" hidden>
+          <summary>Bài tập liên quan</summary>
+          <ul id="problem-list"></ul>
+        </details>
+      </section>
+    </section>
+  </main>
+  <dialog id="skill-profile" class="profile-dialog" aria-labelledby="skill-profile-title">
+    <header class="profile-header">
+      <h2 id="skill-profile-title">Hồ sơ năng lực theo kỹ năng</h2>
+      <form method="dialog">
+        <button type="submit" class="profile-trigger" autofocus>Đóng</button>
+      </form>
+    </header>
+    <p id="skill-profile-status" class="result-meta" role="status"></p>
+    <ul id="skill-profile-list"></ul>
+  </dialog>
+
+  <script src="/static/app.js?v=result-labels"></script>
+</body>
+</html>

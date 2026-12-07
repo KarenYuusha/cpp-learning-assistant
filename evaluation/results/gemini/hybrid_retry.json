@@ -1,0 +1,10 @@
+{
+  "case_id": "correct_sum_01",
+  "elapsed_seconds": 9.5,
+  "detected_bug": null,
+  "confidence": null,
+  "feedback": "Diagnosis: Chương trình của bạn đã thực thi chính xác và đạt kết quả mong muốn.\nWhy this is wrong: Hiện tại không có lỗi nào được phát hiện vì mã nguồn tuân thủ đúng phạm vi chỉ số của mảng.\nConsequence: Chương trình chạy ổn định và tính toán đúng tổng của các phần tử.\nNext repair step: Vì mã nguồn đã đúng, bạn không cần thực hiện thêm thao tác sửa lỗi nào.\nCandidate actions\n- Không cần hành động sửa chữa.",
+  "evidence_count": 0,
+  "model_feedback_available": true,
+  "grading_available": true
+}

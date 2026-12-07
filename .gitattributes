@@ -1,0 +1,4 @@
+# The source export excludes course handouts and classroom assets.
+/doc export-ignore
+/presentation export-ignore
+/project.md export-ignore
