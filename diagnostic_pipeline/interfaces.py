@@ -1,6 +1,8 @@
 from abc import ABC, abstractmethod
 from typing import List, Protocol
 
+from .learning_graph import ConceptMastery, GraphSubmission, KGContext, StudentProfile
+
 from .models import DiagnosticRequest, EvidenceInstance, ExplanationSelection, RepairPlanSelection, RuleHit, SemanticNote
 
 
@@ -17,6 +19,24 @@ class SemanticAnalyzer(ABC):
 
 
 class GraphRepository(ABC):
+    @abstractmethod
+    def save_submission(self, student_id: str, submission: GraphSubmission) -> None:
+        raise NotImplementedError
+
+    @abstractmethod
+    def get_student_profile(self, student_id: str) -> StudentProfile | None:
+        raise NotImplementedError
+
+    @abstractmethod
+    def upsert_concept_mastery(self, student_id: str, mastery: ConceptMastery) -> None:
+        raise NotImplementedError
+
+    @abstractmethod
+    def get_learning_subgraph(
+        self, evidence_ids: list[str], concept_ids: list[str], bug_ids: list[str], limit: int = 30,
+    ) -> KGContext:
+        raise NotImplementedError
+
     @abstractmethod
     def match_rules(self, evidence_ids: List[str], concept_ids: List[str]) -> List[RuleHit]:
         raise NotImplementedError

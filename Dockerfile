@@ -9,4 +9,8 @@ USER appuser
 EXPOSE 8000
 COPY diagnostic_pipeline ./diagnostic_pipeline
 COPY concepts/neo4j_latest_concepts_nodes.csv concepts/neo4j_latest_concepts_relationships.csv ./concepts/
+COPY bugs/*.csv ./bugs/
+COPY diagnostic/*.csv ./diagnostic/
+COPY repairs/*.csv ./repairs/
+COPY explanation/*.csv ./explanation/
 CMD ["uvicorn", "diagnostic_pipeline.api.main:app", "--host", "0.0.0.0", "--port", "8000"]

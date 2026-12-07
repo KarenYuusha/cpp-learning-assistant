@@ -8,9 +8,9 @@ CREATE CONSTRAINT programming_bug_id_unique IF NOT EXISTS FOR (b:ProgrammingBug)
 
 // ex_array_sum
 MERGE (p:Problem {id: "ex_array_sum"})
-SET p.name = "Array Sum";
+SET p.name = "Array Sum"
 MERGE (algo:Algorithm {id: "algorithm.duyet_mang_tuan_tu"})
-SET algo.name = "Sequential Array Traversal";
+SET algo.name = "Sequential Array Traversal"
 MERGE (p)-[:HAS_ALGORITHM]->(algo);
 MERGE (bug:ProgrammingBug {id: "bug.off_by_one"});
 
@@ -23,9 +23,9 @@ MERGE (p)-[:HAS_COMMON_BUG]->(bug);
 
 // ex_array_max
 MERGE (p:Problem {id: "ex_array_max"})
-SET p.name = "Array Maximum";
+SET p.name = "Array Maximum"
 MERGE (algo:Algorithm {id: "algorithm.duyet_mang_tim_max"})
-SET algo.name = "Array Traversal for Maximum";
+SET algo.name = "Array Traversal for Maximum"
 MERGE (p)-[:HAS_ALGORITHM]->(algo);
 MERGE (bug:ProgrammingBug {id: "bug.off_by_one"});
 
@@ -38,9 +38,9 @@ MERGE (p)-[:HAS_COMMON_BUG]->(bug);
 
 // ex_array_reverse
 MERGE (p:Problem {id: "ex_array_reverse"})
-SET p.name = "Array Reverse";
+SET p.name = "Array Reverse"
 MERGE (algo:Algorithm {id: "algorithm.dao_nguoc_tai_cho"})
-SET algo.name = "In-place Array Reversal";
+SET algo.name = "In-place Array Reversal"
 MERGE (p)-[:HAS_ALGORITHM]->(algo);
 MERGE (bug:ProgrammingBug {id: "bug.off_by_one"});
 
@@ -53,9 +53,9 @@ MERGE (p)-[:HAS_COMMON_BUG]->(bug);
 
 // ex_loop_factorial
 MERGE (p:Problem {id: "ex_loop_factorial"})
-SET p.name = "Loop Factorial";
+SET p.name = "Loop Factorial"
 MERGE (algo:Algorithm {id: "algorithm.vong_lap_tich_luy"})
-SET algo.name = "Iterative Accumulation";
+SET algo.name = "Iterative Accumulation"
 MERGE (p)-[:HAS_ALGORITHM]->(algo);
 MERGE (bug:ProgrammingBug {id: "bug.off_by_one"});
 
@@ -68,9 +68,9 @@ MERGE (p)-[:HAS_COMMON_BUG]->(bug);
 
 // ex_loop_prime
 MERGE (p:Problem {id: "ex_loop_prime"})
-SET p.name = "Prime Check";
+SET p.name = "Prime Check"
 MERGE (algo:Algorithm {id: "algorithm.kiem_tra_uoc_so"})
-SET algo.name = "Divisor Checking";
+SET algo.name = "Divisor Checking"
 MERGE (p)-[:HAS_ALGORITHM]->(algo);
 MERGE (bug:ProgrammingBug {id: "bug.wrong_loop_condition"});
 
@@ -83,9 +83,9 @@ MERGE (p)-[:HAS_COMMON_BUG]->(bug);
 
 // ex_loop_fibonacci
 MERGE (p:Problem {id: "ex_loop_fibonacci"})
-SET p.name = "Loop Fibonacci";
+SET p.name = "Loop Fibonacci"
 MERGE (algo:Algorithm {id: "algorithm.vong_lap_bo_nho_dem"})
-SET algo.name = "Iterative Fibonacci with State Variables";
+SET algo.name = "Iterative Fibonacci with State Variables"
 MERGE (p)-[:HAS_ALGORITHM]->(algo);
 MERGE (bug:ProgrammingBug {id: "bug.off_by_one"});
 
@@ -98,9 +98,9 @@ MERGE (p)-[:HAS_COMMON_BUG]->(bug);
 
 // ex_rec_factorial
 MERGE (p:Problem {id: "ex_rec_factorial"})
-SET p.name = "Recursive Factorial";
+SET p.name = "Recursive Factorial"
 MERGE (algo:Algorithm {id: "algorithm.de_quy_tuyen_tinh"})
-SET algo.name = "Linear Recursion";
+SET algo.name = "Linear Recursion"
 MERGE (p)-[:HAS_ALGORITHM]->(algo);
 MERGE (bug:ProgrammingBug {id: "bug.no_recursive_progress"});
 
@@ -113,9 +113,9 @@ MERGE (p)-[:HAS_COMMON_BUG]->(bug);
 
 // ex_rec_fibonacci
 MERGE (p:Problem {id: "ex_rec_fibonacci"})
-SET p.name = "Recursive Fibonacci";
+SET p.name = "Recursive Fibonacci"
 MERGE (algo:Algorithm {id: "algorithm.de_quy_nhi_phan"})
-SET algo.name = "Binary Recursion";
+SET algo.name = "Binary Recursion"
 MERGE (p)-[:HAS_ALGORITHM]->(algo);
 MERGE (bug:ProgrammingBug {id: "bug.no_recursive_progress"});
 
@@ -132,9 +132,9 @@ MERGE (p)-[:HAS_COMMON_BUG]->(bug);
 
 // ex_rec_hanoi
 MERGE (p:Problem {id: "ex_rec_hanoi"})
-SET p.name = "Tower of Hanoi";
+SET p.name = "Tower of Hanoi"
 MERGE (algo:Algorithm {id: "algorithm.de_quy_chia_de_tri"})
-SET algo.name = "Divide and Conquer Recursion";
+SET algo.name = "Divide and Conquer Recursion"
 MERGE (p)-[:HAS_ALGORITHM]->(algo);
 MERGE (bug:ProgrammingBug {id: "bug.no_recursive_progress"});
 
@@ -147,9 +147,9 @@ MERGE (p)-[:HAS_COMMON_BUG]->(bug);
 
 // ex_ds_linked_list
 MERGE (p:Problem {id: "ex_ds_linked_list"})
-SET p.name = "Linked List Operations";
+SET p.name = "Linked List Operations"
 MERGE (algo:Algorithm {id: "algorithm.thao_tac_danh_sach_lien_ket"})
-SET algo.name = "Linked List Manipulation";
+SET algo.name = "Linked List Manipulation"
 MERGE (p)-[:HAS_ALGORITHM]->(algo);
 MERGE (bug:ProgrammingBug {id: "bug.null_dereference"});
 
@@ -166,9 +166,9 @@ MERGE (p)-[:HAS_COMMON_BUG]->(bug);
 
 // ex_ds_stack_array
 MERGE (p:Problem {id: "ex_ds_stack_array"})
-SET p.name = "Array-based Stack";
+SET p.name = "Array-based Stack"
 MERGE (algo:Algorithm {id: "algorithm.ngan_xep_lifo"})
-SET algo.name = "LIFO Stack";
+SET algo.name = "LIFO Stack"
 MERGE (p)-[:HAS_ALGORITHM]->(algo);
 MERGE (bug:ProgrammingBug {id: "bug.array_out_of_bounds"});
 
@@ -181,9 +181,9 @@ MERGE (p)-[:HAS_COMMON_BUG]->(bug);
 
 // ex_sort_bubble
 MERGE (p:Problem {id: "ex_sort_bubble"})
-SET p.name = "Bubble Sort";
+SET p.name = "Bubble Sort"
 MERGE (algo:Algorithm {id: "algorithm.bubble_sort"})
-SET algo.name = "Bubble Sort";
+SET algo.name = "Bubble Sort"
 MERGE (p)-[:HAS_ALGORITHM]->(algo);
 MERGE (bug:ProgrammingBug {id: "bug.off_by_one"});
 
@@ -200,9 +200,9 @@ MERGE (p)-[:HAS_COMMON_BUG]->(bug);
 
 // ex_sort_selection
 MERGE (p:Problem {id: "ex_sort_selection"})
-SET p.name = "Selection Sort";
+SET p.name = "Selection Sort"
 MERGE (algo:Algorithm {id: "algorithm.selection_sort"})
-SET algo.name = "Selection Sort";
+SET algo.name = "Selection Sort"
 MERGE (p)-[:HAS_ALGORITHM]->(algo);
 MERGE (bug:ProgrammingBug {id: "bug.off_by_one"});
 
@@ -215,9 +215,9 @@ MERGE (p)-[:HAS_COMMON_BUG]->(bug);
 
 // ex_sort_insertion
 MERGE (p:Problem {id: "ex_sort_insertion"})
-SET p.name = "Insertion Sort";
+SET p.name = "Insertion Sort"
 MERGE (algo:Algorithm {id: "algorithm.insertion_sort"})
-SET algo.name = "Insertion Sort";
+SET algo.name = "Insertion Sort"
 MERGE (p)-[:HAS_ALGORITHM]->(algo);
 MERGE (bug:ProgrammingBug {id: "bug.array_out_of_bounds"});
 
@@ -230,9 +230,9 @@ MERGE (p)-[:HAS_COMMON_BUG]->(bug);
 
 // ex_search_linear
 MERGE (p:Problem {id: "ex_search_linear"})
-SET p.name = "Linear Search";
+SET p.name = "Linear Search"
 MERGE (algo:Algorithm {id: "algorithm.tim_kiem_tuyen_tinh"})
-SET algo.name = "Linear Search";
+SET algo.name = "Linear Search"
 MERGE (p)-[:HAS_ALGORITHM]->(algo);
 MERGE (bug:ProgrammingBug {id: "bug.off_by_one"});
 
@@ -245,9 +245,9 @@ MERGE (p)-[:HAS_COMMON_BUG]->(bug);
 
 // ex_search_binary
 MERGE (p:Problem {id: "ex_search_binary"})
-SET p.name = "Binary Search";
+SET p.name = "Binary Search"
 MERGE (algo:Algorithm {id: "algorithm.tim_kiem_nhi_phan"})
-SET algo.name = "Binary Search";
+SET algo.name = "Binary Search"
 MERGE (p)-[:HAS_ALGORITHM]->(algo);
 MERGE (bug:ProgrammingBug {id: "bug.off_by_one"});
 

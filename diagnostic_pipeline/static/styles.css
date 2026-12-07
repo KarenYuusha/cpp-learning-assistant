@@ -187,6 +187,53 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
 .repair-steps li::marker { color: var(--green); font-weight: 700; }
 
 .concept-relationships { padding-left: 1.25rem; font-size: 0.85rem; }
+.kg-view-controls { display: flex; gap: 0.4rem; margin: 0.65rem 0; }
+.kg-view-controls button {
+  padding: 0.3rem 0.65rem;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.kg-view-controls button[aria-pressed="true"] { border-color: #60a5fa; background: #263c5b; }
+.kg-viewport {
+  max-height: 27rem;
+  overflow: auto;
+  background-color: var(--bg);
+  background-image: radial-gradient(#334155 1px, transparent 1px);
+  background-size: 18px 18px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.kg-stage { position: relative; }
+.kg-stage canvas { position: absolute; inset: 0; pointer-events: none; }
+.kg-node {
+  --kg-color: #a7b7cb;
+  position: absolute;
+  padding: 0.25rem 0.4rem;
+  border: 1px solid var(--kg-color);
+  border-radius: 8px;
+  color: var(--text);
+  background: #1a283e;
+  font: inherit;
+  font-size: 0.77rem;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+}
+.kg-node[aria-pressed="true"] { outline: 2px solid var(--kg-color); outline-offset: 2px; }
+.kg-node small, .kg-node strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kg-node small { color: var(--kg-color); margin-bottom: 0.23rem; }
+.kg-node[data-group="evidence"] { --kg-color: #65d6e7; }
+.kg-node[data-group="rules"] { --kg-color: #d0bbff; }
+.kg-node[data-group="bugs"] { --kg-color: #ffa593; }
+.kg-node[data-group="concepts"] { --kg-color: #9bcaff; }
+.kg-node[data-group="repairs"] { --kg-color: #89e3b2; }
+.kg-node[data-group="practice"] { --kg-color: #f6d381; }
+.kg-node-detail { margin: 0.55rem 0; overflow-wrap: anywhere; }
+.kg-node-detail ul { padding-left: 1.2rem; }
+.kg-node-detail code { color: var(--text-dim); }
 
 .assistant-log {
   display: grid;

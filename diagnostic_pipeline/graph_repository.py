@@ -1,7 +1,14 @@
+from dataclasses import asdict
+from functools import lru_cache
+from threading import Lock
 from typing import List, Optional
 
-from .exercise_knowledge_base import find_matching_problems
+from .exercise_knowledge_base import EXERCISES, find_matching_problems
 from .interfaces import GraphRepository
+from .learning_graph import (
+    RELATIONS, SECOND_HOP, ConceptMastery, GraphSubmission, KGContext, KGEdge,
+    KGNode, StudentProfile, graph_anchors, ontology_exports, project_graph, scoped_id,
+)
 from .models import (
     ExplanationSelection,
     ExplanationStep,
@@ -10,9 +17,87 @@ from .models import (
     RepairStep,
     RuleHit,
 )
+from .profiling.policy import calculate_mastery
 
 
 class InMemoryGraphRepository(GraphRepository):
+    def __init__(self):
+        self._lock = Lock()
+        self._submissions: dict[str, dict[str, GraphSubmission]] = {}
+        self._mastery: dict[str, dict[str, ConceptMastery]] = {}
+
+    def save_submission(self, student_id: str, submission: GraphSubmission) -> None:
+        with self._lock:
+            submissions = self._submissions.setdefault(student_id, {})
+            if submission.submission_id in submissions:
+                return
+            submissions[submission.submission_id] = submission
+            if submission.mastery_passed is not None:
+                profile = self._mastery.setdefault(student_id, {})
+                for concept_id in dict.fromkeys(submission.concept_ids):
+                    if not self._is_concept(concept_id):
+                        continue
+                    prior = profile.get(concept_id, ConceptMastery(concept_id, 0.5, 0))
+                    score = round(calculate_mastery(prior.score, passed=submission.mastery_passed), 2)
+                    profile[concept_id] = ConceptMastery(concept_id, score, prior.attempts + 1)
+
+    @classmethod
+    def _is_concept(cls, concept_id: str) -> bool:
+        nodes, _ = cls._learning_ontology()
+        return concept_id in nodes and nodes[concept_id].kind == "ProgrammingConcept"
+
+    def get_student_profile(self, student_id: str) -> StudentProfile | None:
+        with self._lock:
+            if student_id not in self._submissions and student_id not in self._mastery:
+                return None
+            return StudentProfile(
+                student_id, len(self._submissions.get(student_id, {})),
+                dict(self._mastery.get(student_id, {})),
+            )
+
+    def upsert_concept_mastery(self, student_id: str, mastery: ConceptMastery) -> None:
+        if not self._is_concept(mastery.concept_id):
+            return
+        with self._lock:
+            self._mastery.setdefault(student_id, {})[mastery.concept_id] = mastery
+
+    @classmethod
+    @lru_cache(maxsize=1)
+    def _learning_ontology(cls) -> tuple[dict[str, KGNode], set[KGEdge]]:
+        base_nodes, base_edges = ontology_exports()
+        nodes, edges = base_nodes.copy(), base_edges.copy()
+        plans_by_bug: dict[str, set[str]] = {}
+        for edge in base_edges:
+            if edge.relation == "REMEDIATED_BY":
+                plans_by_bug.setdefault(edge.source, set()).add(edge.target)
+        for exercise in EXERCISES:
+            problem_id = exercise.problem_id
+            rules = cls.PROBLEM_RULES[problem_id]
+            algorithm_id = rules["algorithm"]
+            nodes[problem_id] = KGNode(problem_id, exercise.title, "Problem", problem_id)
+            nodes[algorithm_id] = KGNode(algorithm_id, exercise.algorithm, "ProgrammingConcept", algorithm_id)
+            edges.add(KGEdge(problem_id, algorithm_id, "HAS_ALGORITHM"))
+            for bug_id in rules["bugs"]:
+                for plan_id in plans_by_bug.get(bug_id, ()):
+                    edges.add(KGEdge(plan_id, problem_id, "RECOMMENDS"))
+        return nodes, edges
+
+    def get_learning_subgraph(
+        self, evidence_ids: list[str], concept_ids: list[str], bug_ids: list[str], limit: int = 30,
+    ) -> KGContext:
+        anchors = graph_anchors(evidence_ids, concept_ids, bug_ids)
+        nodes, edges = self._learning_ontology()
+        anchor_set = set(anchors)
+        direct = {edge for edge in edges if anchor_set.intersection((edge.source, edge.target))}
+        follow: dict[str, set[str]] = {}
+        for edge in direct:
+            if edge.relation == "USES_EVIDENCE" and edge.target in anchor_set:
+                follow.setdefault(edge.source, set()).update(SECOND_HOP[edge.relation])
+            if edge.relation == "REMEDIATED_BY" and edge.source in anchor_set:
+                follow.setdefault(edge.target, set()).update(SECOND_HOP[edge.relation])
+        related = {edge for edge in edges if edge.relation in follow.get(edge.source, ())}
+        return project_graph(anchors, nodes, direct | related, limit)
+
     RULES = {
         'ev.loop.boundary.array_range': [('rule.loop.array_range', ['bug.array_out_of_bounds'], 0.98)],
         'ev.loop.boundary.vector_range': [('rule.loop.vector_range', ['bug.vector_out_of_range'], 0.98)],
@@ -133,6 +218,137 @@ class Neo4jGraphRepository(GraphRepository):
 
     def _session(self):
         return self.driver.session(database=self.database)
+
+    def save_submission(self, student_id: str, submission: GraphSubmission) -> None:
+        def write(tx):
+            # Serialize mastery updates for the same student within this transaction.
+            tx.run("""
+                MERGE (student:Student {student_id: $student})
+                SET student._write_lock = true
+                REMOVE student._write_lock
+                """, student=student_id).consume()
+            key = scoped_id(student_id, submission.submission_id)
+            if tx.run(
+                "MATCH (s:Submission {submission_id: $key}) RETURN s", key=key,
+            ).single():
+                return
+            tx.run("""
+                MATCH (student:Student {student_id: $student})
+                CREATE (student)-[:MADE]->(sub:Submission {
+                    submission_id: $key, client_submission_id: $client_id,
+                    status: $status, is_sample: $sample, submitted_at: datetime()
+                })
+                FOREACH (_ IN CASE WHEN $level IS NULL THEN [] ELSE [1] END |
+                    MERGE (level:ScaffoldingLevel {level: $level})
+                    MERGE (sub)-[:HAS_SCAFFOLDING]->(level)
+                )
+                """, student=student_id, key=key, client_id=submission.submission_id,
+                status=submission.status, sample=submission.is_sample,
+                level=submission.scaffolding_level).consume()
+            if submission.problem_id is not None:
+                tx.run("""
+                    MATCH (sub:Submission {submission_id: $key}), (problem:Problem {id: $problem})
+                    MERGE (sub)-[:FOR_PROBLEM]->(problem)
+                    """, key=key, problem=submission.problem_id).consume()
+            tx.run("""
+                MATCH (sub:Submission {submission_id: $key})
+                UNWIND $bugs AS entry
+                MATCH (bug:ProgrammingBug {id: entry[0]})
+                MERGE (sub)-[link:EXHIBITS]->(bug)
+                SET link.confidence = entry[1]
+                """, key=key, bugs=[list(bug) for bug in submission.bugs]).consume()
+            concepts = tx.run("""
+                MATCH (sub:Submission {submission_id: $key})
+                UNWIND $concepts AS id
+                MATCH (concept:ProgrammingConcept {id: id})
+                MERGE (sub)-[:ASSESSES]->(concept)
+                RETURN DISTINCT concept.id AS id
+                """, key=key, concepts=list(submission.concept_ids)).data()
+            if submission.mastery_passed is None:
+                return
+            for row in concepts:
+                concept_id = row["id"]
+                mastery_id = scoped_id(student_id, concept_id)
+                prior = tx.run("""
+                    MATCH (m:MasteryEstimate {mastery_id: $key})
+                    RETURN m.score AS score, m.attempts AS attempts
+                    """, key=mastery_id).single()
+                score = round(calculate_mastery(prior["score"] if prior else 0.5,
+                                                passed=submission.mastery_passed), 2)
+                self._write_mastery(tx, student_id, ConceptMastery(
+                    concept_id, score, (prior["attempts"] if prior else 0) + 1,
+                ))
+
+        with self._session() as session:
+            session.execute_write(write)
+
+    @staticmethod
+    def _write_mastery(tx, student_id: str, mastery: ConceptMastery) -> None:
+        tx.run("""
+            MATCH (concept:ProgrammingConcept {id: $concept_id})
+            MERGE (student:Student {student_id: $student})
+            SET student._write_lock = true
+            REMOVE student._write_lock
+            MERGE (m:MasteryEstimate {mastery_id: $key})
+            SET m.score = $score, m.attempts = $attempts
+            MERGE (student)-[:HAS_MASTERY]->(m)
+            MERGE (m)-[:FOR_CONCEPT]->(concept)
+            """, student=student_id, key=scoped_id(student_id, mastery.concept_id),
+            **asdict(mastery)).consume()
+
+    def upsert_concept_mastery(self, student_id: str, mastery: ConceptMastery) -> None:
+        with self._session() as session:
+            session.execute_write(self._write_mastery, student_id, mastery)
+
+    def get_student_profile(self, student_id: str) -> StudentProfile | None:
+        with self._session() as session:
+            row = session.run("""
+                MATCH (student:Student {student_id: $student})
+                OPTIONAL MATCH (student)-[:MADE]->(sub:Submission)
+                WITH student, count(sub) AS total
+                OPTIONAL MATCH (student)-[:HAS_MASTERY]->(m:MasteryEstimate)-[:FOR_CONCEPT]->(c:ProgrammingConcept)
+                RETURN total, collect(CASE WHEN m IS NOT NULL THEN
+                    {concept_id: c.id, score: m.score, attempts: m.attempts} END) AS mastery
+                """, student=student_id).single()
+        if row is None:
+            return None
+        mastery = {item["concept_id"]: ConceptMastery(**item) for item in row["mastery"]}
+        return StudentProfile(student_id, row["total"], mastery)
+
+    def get_learning_subgraph(
+        self, evidence_ids: list[str], concept_ids: list[str], bug_ids: list[str], limit: int = 30,
+    ) -> KGContext:
+        anchors = graph_anchors(evidence_ids, concept_ids, bug_ids)
+        if not anchors or limit <= 0:
+            return KGContext()
+        query = """
+            UNWIND $anchors AS id
+            MATCH (anchor {id: id})
+            OPTIONAL MATCH (anchor)-[link]-(neighbor)
+            WHERE type(link) IN $relations AND neighbor.id IS NOT NULL
+            OPTIONAL MATCH (neighbor)-[next]->(related)
+            WHERE related.id IS NOT NULL AND (
+                (type(link) = 'USES_EVIDENCE' AND anchor:EvidencePattern AND type(next) IN $rule_hop)
+                OR (type(link) = 'REMEDIATED_BY' AND anchor:ProgrammingBug AND type(next) IN $plan_hop)
+            )
+            RETURN DISTINCT anchor, link, neighbor, next, related
+            """
+        nodes: dict[str, KGNode] = {}
+        edges: set[KGEdge] = set()
+        with self._session() as session:
+            for row in session.run(query, anchors=anchors, relations=list(RELATIONS),
+                                   rule_hop=SECOND_HOP["USES_EVIDENCE"], plan_hop=SECOND_HOP["REMEDIATED_BY"]):
+                for key in ("anchor", "neighbor", "related"):
+                    node = row[key]
+                    if node is not None:
+                        node_id = node["id"]
+                        kind = "ProgrammingConcept" if "ProgrammingConcept" in node.labels else min(node.labels)
+                        nodes[node_id] = KGNode(node_id, node.get("name") or node_id, kind, node_id)
+                for key in ("link", "next"):
+                    link = row[key]
+                    if link is not None:
+                        edges.add(KGEdge(link.start_node["id"], link.end_node["id"], link.type))
+        return project_graph(anchors, nodes, edges, limit)
 
     def match_rules(self, evidence_ids: List[str], concept_ids: List[str]) -> List[RuleHit]:
         query = """

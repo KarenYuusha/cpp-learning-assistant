@@ -2,11 +2,14 @@ import json
 import logging
 import os
 import re
+from dataclasses import asdict
 from typing import Any, List
 
 from .interfaces import FeedbackLLM, LLMClient, SemanticAnalyzer
 from .models import DiagnosticRequest, EvidenceInstance, GradingResult, SemanticNote
 from .prompt_builders import build_feedback_prompts, build_semantic_analysis_prompts
+from .rag.citations import validate_citations
+from .rag.context_builder import FeedbackSource
 
 logger = logging.getLogger("diagnostic_pipeline.llm")
 
@@ -71,8 +74,10 @@ def analyze_and_generate_feedback(
     *,
     knowledge_graph: dict | None = None,
     grading: GradingResult | None = None,
-) -> tuple[List[SemanticNote], str]:
-    """Single LLM round-trip returning (semantic_notes, feedback_text).
+    sources: list[FeedbackSource] | None = None,
+    scaffolding_level: int = 2,
+) -> tuple[List[SemanticNote], str, list[dict]]:
+    """Generate feedback in one model call and validate any citations before returning it.
 
     Merges the former semantic + feedback calls. `feedback_evidence` is the
     evidence set the feedback stage would have used (top_bug's evidence, or all
@@ -85,6 +90,8 @@ def analyze_and_generate_feedback(
     system_prompt, user_prompt, response_schema = build_combined_prompts(
         request, bug_id, merged_evidence, candidate_bugs, concept_ids, explanation, repair_plan,
         knowledge_graph=knowledge_graph, grading=grading,
+        sources=[asdict(source) for source in sources] if sources is not None else None,
+        scaffolding_level=scaffolding_level,
     )
     response = llm_client.complete(
         instructions=system_prompt + "\nReturn JSON matching this schema:\n" + json.dumps(response_schema),
@@ -93,7 +100,8 @@ def analyze_and_generate_feedback(
         response_schema=response_schema,
     )
     payload = _parse_json_object(response)
-    return _notes_from_payload(payload), _feedback_text_from_payload(payload)
+    cited = validate_citations(payload, sources, scaffolding_level) if sources is not None else []
+    return _notes_from_payload(payload), _feedback_text_from_payload(payload), [asdict(source) for source in cited]
 
 
 class BoundedLLMSemanticAnalyzer(SemanticAnalyzer):

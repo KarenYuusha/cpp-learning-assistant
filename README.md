@@ -69,6 +69,17 @@ python -m pytest -q
 python -m evaluation.run_evaluation --backend mock --output-dir /tmp/ke-uni-benchmark
 ```
 
+Bộ benchmark mặc định gồm **100 ca C++**. Bốn nhóm có 25 ca mỗi nhóm: biến, điều kiện và vòng lặp; con trỏ; cấu trúc dữ liệu; quản lý bộ nhớ. Mỗi nhóm có 10 ca đúng và 15 ca lỗi. Các ca đến từ 20 họ kịch bản, mỗi họ có hai biến thể đúng và ba biến thể bị thay đổi một chỗ. [Mã và nhãn của 100 ca](evaluation/benchmark_100.py)
+
+Chạy đủ ba chế độ bằng DeepSeek và Neo4j cục bộ trên Docker. Neo4j cần được seed và `.env.llm` cần có khóa DeepSeek. Trong PowerShell, chạy từ thư mục dự án:
+
+```powershell
+New-Item -ItemType Directory -Force evaluation/results/deepseek-100 | Out-Null
+docker compose run --rm --no-deps -v "${PWD}/evaluation:/app/evaluation:ro" -v "${PWD}/evaluation/results/deepseek-100:/reports" app python -m evaluation.run_evaluation --suite 100 --backend deepseek --neo4j --output-dir /reports
+```
+
+Mặc định bộ chạy đo tuần tự. Thêm `--workers 4` để hoàn thành nhanh hơn và ghi rõ số worker khi báo cáo độ trễ. LLM-only nhận đề và mã nguồn cùng danh mục nhãn đầu ra. Rule-only và Hybrid dùng cùng ca thử. Báo cáo gồm Markdown, JSON tổng hợp và JSONL có một dòng cho mỗi cặp ca và chế độ. Dùng `--suite legacy` để chạy lại bộ 13 ca.
+
 Lần đánh giá với Gemini thật trên 13 ca C++ cho kết quả khớp nhãn **13/13 ở Rule-only**, **10/13 ở LLM-only** và **13/13 ở Hybrid**. Bộ đo có một bài hợp lệ. Báo cáo ghi riêng độ chính xác, độ sẵn có của phản hồi và chất lượng hướng sửa. [Kết quả nhận diện](evaluation/results/gemini/evaluation_report.md) · [Rà soát phản hồi](evaluation/results/gemini/feedback_review.md)
 
 ## Tệp hướng dẫn

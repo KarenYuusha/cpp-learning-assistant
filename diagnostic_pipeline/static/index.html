@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>C++ Learning Assistant — BDTT Project</title>
-  <link rel="stylesheet" href="/static/styles.css?v=skill-profile" />
+  <link rel="stylesheet" href="/static/styles.css?v=kg-diagram" />
 </head>
 <body>
   <main class="page">
@@ -54,7 +54,7 @@ int main() {
 }</textarea>
         </div>
 
-        <details>
+        <details id="diagnosis-test-cases">
           <summary>Ca kiểm thử (tùy chọn)</summary>
           <label for="test_input">Dữ liệu đầu vào</label>
           <textarea id="test_input" rows="2" placeholder="(để trống nếu không có)"></textarea>
@@ -62,17 +62,26 @@ int main() {
           <textarea id="expected_output" rows="2" placeholder="Kết quả mong đợi">15</textarea>
         </details>
 
-        <label for="llm-backend">Phản hồi LLM</label>
-        <select id="llm-backend">
-          <option value="">Rule-only</option>
-          <option value="local">Ollama Local</option>
-          <option value="gemini">Google Gemini</option>
+        <label for="diagnosis-mode">Chế độ chẩn đoán</label>
+        <select id="diagnosis-mode">
+          <option value="rule_only" selected>Rule-only</option>
+          <option value="hybrid">Hybrid</option>
+          <option value="llm_only">LLM-only</option>
         </select>
+        <div id="llm-provider-field" class="llm-model-field" hidden>
+          <label for="llm-backend">Nhà cung cấp LLM</label>
+          <select id="llm-backend" disabled>
+            <option value="gemini">Google Gemini</option>
+            <option value="deepseek" selected>DeepSeek</option>
+            <option value="local">Ollama Local</option>
+          </select>
+        </div>
         <div id="llm-model-field" class="llm-model-field" hidden>
           <label for="llm-model">Model</label>
-          <select id="llm-model" aria-describedby="llm-model-status llm-gemini-note" disabled></select>
+          <select id="llm-model" aria-describedby="llm-model-status llm-gemini-note llm-deepseek-note" disabled></select>
           <p id="llm-model-status" class="hero-sub" role="status"></p>
           <p id="llm-gemini-note" class="hero-sub" hidden>Mã nguồn, ngữ cảnh chẩn đoán và tin nhắn chat được gửi đến Google Gemini khi dùng chế độ này.</p>
+          <p id="llm-deepseek-note" class="hero-sub" hidden>Mã nguồn, ngữ cảnh chẩn đoán và tin nhắn chat được gửi đến DeepSeek khi dùng chế độ này.</p>
         </div>
 
         <div class="actions">
@@ -113,6 +122,22 @@ int main() {
             <ul id="concept-extra-relationships" class="concept-relationships"></ul>
           </details>
         </section>
+        <details id="learning-graph" hidden>
+          <summary>Đồ thị tri thức của lượt chẩn đoán</summary>
+          <div class="kg-view-controls" role="group" aria-label="Kiểu hiển thị đồ thị">
+            <button type="button" id="kg-diagram-view" aria-pressed="true">Sơ đồ</button>
+            <button type="button" id="kg-list-view" aria-pressed="false">Danh sách</button>
+          </div>
+          <div id="kg-diagram">
+            <div class="kg-viewport" tabindex="0" role="region" aria-label="Sơ đồ tri thức có thể cuộn">
+              <div id="kg-stage" class="kg-stage">
+                <canvas id="kg-edges" aria-hidden="true"></canvas>
+              </div>
+            </div>
+            <div id="kg-node-detail" class="kg-node-detail" aria-live="polite"></div>
+          </div>
+          <ul id="learning-graph-links" class="concept-relationships" hidden></ul>
+        </details>
 
         <section id="assistant-chat" class="assistant-chat" aria-labelledby="assistant-heading" hidden>
           <h3 id="assistant-heading" class="section-title">Chat với trợ lý</h3>
@@ -130,8 +155,12 @@ int main() {
           <div id="diagnosis-meta"></div>
 
           <section id="feedback-panel" hidden>
-            <h3 class="section-title">Giải thích từ model</h3>
+            <h3 id="feedback-heading" class="section-title">Giải thích từ model</h3>
             <pre id="feedback" class="feedback model-feedback"></pre>
+            <details id="feedback-sources" hidden>
+              <summary>Nguồn được trích dẫn</summary>
+              <ul id="feedback-sources-list"></ul>
+            </details>
           </section>
 
           <section id="evidence-panel" hidden>
@@ -168,6 +197,7 @@ int main() {
     <ul id="skill-profile-list"></ul>
   </dialog>
 
-  <script src="/static/app.js?v=result-labels"></script>
+  <script src="/static/learning-graph.js"></script>
+  <script src="/static/app.js?v=kg-diagram"></script>
 </body>
 </html>

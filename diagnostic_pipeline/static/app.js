@@ -3,6 +3,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const status = document.getElementById('status');
   const summary = document.getElementById('summary');
   const feedback = document.getElementById('feedback');
+  const feedbackHeading = document.getElementById('feedback-heading');
+  const feedbackSources = document.getElementById('feedback-sources');
+  const feedbackSourcesList = document.getElementById('feedback-sources-list');
   const evidence = document.getElementById('evidence');
   const repairSteps = document.getElementById('repair-steps');
   const problemInfo = document.getElementById('problem-info');
@@ -52,12 +55,16 @@ document.addEventListener('DOMContentLoaded', () => {
   const testInput = document.getElementById('test_input');
   const expectedOutput = document.getElementById('expected_output');
   const clearBtn = document.getElementById('clear-output');
+  const diagnosisMode = document.getElementById('diagnosis-mode');
+  const diagnosisTestCases = document.getElementById('diagnosis-test-cases');
+  const llmProviderField = document.getElementById('llm-provider-field');
   const llmBackend = document.getElementById('llm-backend');
   const llmModelField = document.getElementById('llm-model-field');
   const llmModel = document.getElementById('llm-model');
   const llmModelStatus = document.getElementById('llm-model-status');
   const llmGeminiNote = document.getElementById('llm-gemini-note');
-  const llmNames = { local: 'Ollama Local', gemini: 'Google Gemini' };
+  const llmDeepseekNote = document.getElementById('llm-deepseek-note');
+  const llmNames = { local: 'Ollama Local', gemini: 'Google Gemini', deepseek: 'DeepSeek' };
   let llmModelVersion = 0;
 
   function readPreference(key) {
@@ -101,13 +108,18 @@ document.addEventListener('DOMContentLoaded', () => {
       + ' | Lượt nộp đã chấm · ' + profile.attempts);
   }
 
-  const modelPreferenceKey = backend => backend === 'local' ? 'ke-uni-ollama-local' : 'ke-uni-gemini-model';
+  const modelPreferenceKey = backend => 'ke-uni-model-' + backend;
+  const selectedBackend = () => diagnosisMode.value === 'rule_only' ? '' : llmBackend.value;
 
   async function loadModels() {
-    const backend = llmBackend.value;
+    const backend = selectedBackend();
     const version = ++llmModelVersion;
+    diagnosisTestCases.hidden = diagnosisMode.value === 'llm_only';
+    llmProviderField.hidden = !backend;
+    llmBackend.disabled = !backend;
     llmModelField.hidden = !backend;
     llmGeminiNote.hidden = backend !== 'gemini';
+    llmDeepseekNote.hidden = backend !== 'deepseek';
     llmModel.replaceChildren();
     llmModel.disabled = true;
     llmModelStatus.textContent = '';
@@ -119,7 +131,12 @@ document.addEventListener('DOMContentLoaded', () => {
       const response = await fetch('/llm/models/' + backend);
       const data = await response.json();
       if (version !== llmModelVersion) return;
-      if (!response.ok) throw new Error(data.detail || 'Không tải được danh sách model.');
+      if (!response.ok) {
+        const message = backend === 'gemini' && response.status === 503
+          ? 'Google Gemini chưa được cấu hình trên máy chủ.'
+          : data.detail || 'Không tải được danh sách model.';
+        throw new Error(message);
+      }
       if (!data.models.length) {
         llmModelStatus.textContent = 'Chưa có model khả dụng.';
         return;
@@ -135,7 +152,7 @@ document.addEventListener('DOMContentLoaded', () => {
         llmModel.append(option);
       }
       llmModel.value = data.models.includes(saved) ? saved : '';
-      if (backend === 'gemini' && data.models.length === 1) llmModel.value = data.models[0];
+      if ((backend === 'gemini' || backend === 'deepseek') && data.models.length === 1) llmModel.value = data.models[0];
       updateAssistantVisibility();
       llmModelStatus.textContent = '';
       llmModel.disabled = false;
@@ -155,7 +172,20 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   const savedBackend = readPreference('ke-uni-llm-backend');
+  const savedMode = readPreference('ke-uni-diagnosis-mode');
   if (Object.hasOwn(llmNames, savedBackend)) llmBackend.value = savedBackend;
+  if (savedMode === 'rule') {
+    diagnosisMode.value = 'rule_only';
+  } else if (['rule_only', 'hybrid', 'llm_only'].includes(savedMode)) {
+    diagnosisMode.value = savedMode;
+  } else if (Object.hasOwn(llmNames, savedBackend)) {
+    diagnosisMode.value = 'hybrid';
+  }
+  diagnosisMode.addEventListener('change', () => {
+    savePreference('ke-uni-diagnosis-mode', diagnosisMode.value);
+    updateAssistantVisibility();
+    loadModels();
+  });
   llmBackend.addEventListener('change', () => {
     savePreference('ke-uni-llm-backend', llmBackend.value);
     updateAssistantVisibility();
@@ -178,6 +208,24 @@ document.addEventListener('DOMContentLoaded', () => {
   const learningPathTitle = document.getElementById('learning-path-title');
   const learningPathDescription = document.getElementById('learning-path-description');
   const conceptSection = document.getElementById('concept-map');
+  const learningGraph = document.getElementById('learning-graph');
+  const learningGraphLinks = document.getElementById('learning-graph-links');
+  const graphDiagram = document.getElementById('kg-diagram');
+  const diagramViewButton = document.getElementById('kg-diagram-view');
+  const listViewButton = document.getElementById('kg-list-view');
+  const graphView = new LearningGraphView(
+    document.getElementById('kg-stage'),
+    document.getElementById('kg-edges'),
+    document.getElementById('kg-node-detail'),
+  );
+  const setGraphView = diagram => {
+    graphDiagram.hidden = !diagram;
+    learningGraphLinks.hidden = diagram;
+    diagramViewButton.setAttribute('aria-pressed', String(diagram));
+    listViewButton.setAttribute('aria-pressed', String(!diagram));
+  };
+  diagramViewButton.addEventListener('click', () => setGraphView(true));
+  listViewButton.addEventListener('click', () => setGraphView(false));
   const conceptRelationships = document.getElementById('concept-relationships');
   const conceptMore = document.getElementById('concept-more');
   const conceptExtraRelationships = document.getElementById('concept-extra-relationships');
@@ -240,7 +288,7 @@ document.addEventListener('DOMContentLoaded', () => {
   moreHelp.addEventListener('click', showNextHint);
 
   function updateAssistantVisibility() {
-    assistantSection.hidden = !assistantProvider || assistantProvider.backend !== llmBackend.value
+    assistantSection.hidden = !assistantProvider || assistantProvider.backend !== selectedBackend()
       || assistantProvider.model !== llmModel.value;
   }
 
@@ -303,6 +351,9 @@ document.addEventListener('DOMContentLoaded', () => {
     renderHint();
     summary.replaceChildren();
     feedback.textContent = '';
+    feedbackSourcesList.replaceChildren();
+    feedbackSources.hidden = true;
+    feedbackSources.open = false;
     evidence.replaceChildren();
     repairSteps.replaceChildren();
     diagnosisMeta.replaceChildren();
@@ -312,6 +363,9 @@ document.addEventListener('DOMContentLoaded', () => {
     problemInfo.open = false;
     learningPath.hidden = true;
     conceptSection.hidden = true;
+    learningGraph.hidden = true;
+    learningGraph.open = false;
+    learningGraphLinks.replaceChildren();
     conceptRelationships.replaceChildren();
     conceptExtraRelationships.replaceChildren();
     conceptMore.hidden = true;
@@ -480,35 +534,38 @@ document.addEventListener('DOMContentLoaded', () => {
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (llmBackend.value && (llmModel.disabled || !llmModel.value)) {
+    const backend = selectedBackend();
+    if (backend && (llmModel.disabled || !llmModel.value)) {
       status.textContent = 'Chọn model hoặc chuyển về Rule-only.';
       status.className = 'status error';
       return;
     }
     const version = ++resultVersion;
     const selectedExerciseVersion = exerciseVersion;
+    const mode = diagnosisMode.value;
     clearResult();
     setStatus('Đang chẩn đoán…', 'busy');
     const payload = {
       problem_statement: problemStatement.value,
       source_code: sourceCode.value,
+      mode,
       problem_id: problemSelector.value || null,
       test_cases: [],
     };
     try {
-      if (llmBackend.value) {
-        payload.llm = { backend: llmBackend.value, model: llmModel.value };
+      if (backend) {
+        payload.llm = { backend, model: llmModel.value };
       }
-      if (payload.problem_id) {
+      if (mode !== 'llm_only') {
         payload.learner_id = getLearnerId();
         payload.submission_id = newId();
-      }
-      if (testInput.value || expectedOutput.value) {
-        payload.test_cases.push({
-          name: 'user_test',
-          input_data: testInput.value,
-          expected_output: expectedOutput.value,
-        });
+        if (testInput.value || expectedOutput.value) {
+          payload.test_cases.push({
+            name: 'user_test',
+            input_data: testInput.value,
+            expected_output: expectedOutput.value,
+          });
+        }
       }
       const res = await fetch('/diagnose', {
         method: 'POST',
@@ -672,6 +729,43 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  function renderLearningGraph(graph) {
+    learningGraph.hidden = !graph?.nodes.length;
+    if (learningGraph.hidden) return;
+
+    const nodes = new Map(graph.nodes.map(node => [node.id, node]));
+    const relations = {
+      USES_EVIDENCE: 'dùng bằng chứng',
+      DETECTS_BUG: 'nhận diện lỗi',
+      REMEDIATED_BY: 'có hướng sửa',
+      RECOMMENDS: 'gợi ý bài luyện tập',
+      APPLIES_TO_CONCEPT: 'áp dụng cho',
+      HAS_KNOWLEDGE_POINT: 'gồm kiến thức',
+      PREREQUISITE_OF: 'cần biết trước khi học',
+      CAUSED_BY_MISCONCEPTION: 'có thể do hiểu nhầm',
+      HAS_SYMPTOM: 'có biểu hiện',
+      HAS_ALGORITHM: 'đánh giá thuật toán',
+      RECOMMENDS_CONCEPT: 'gợi ý ôn khái niệm',
+      USES_ACTION: 'gồm bước sửa',
+    };
+    graphView.render(graph, relations);
+    const connected = new Set();
+    for (const edge of graph.edges) {
+      const from = nodes.get(edge.source);
+      const to = nodes.get(edge.target);
+      const item = appendText(learningGraphLinks, 'li',
+        from.name + ' → ' + (relations[edge.relation] ?? edge.relation) + ' → ' + to.name);
+      item.title = from.source_id + ' → ' + to.source_id;
+      connected.add(from.id);
+      connected.add(to.id);
+    }
+    for (const node of graph.nodes) {
+      if (!connected.has(node.id)) {
+        appendText(learningGraphLinks, 'li', node.name).title = node.source_id;
+      }
+    }
+  }
+
   function renderConceptMap(map) {
     conceptSection.hidden = !map?.nodes.length;
     if (conceptSection.hidden) return;
@@ -754,7 +848,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const notes = data.semantic_notes ?? [];
     const steps = data.repair_plan?.steps ?? [];
     const items = data.evidence ?? [];
-    feedbackPanel.hidden = data.llm?.status !== 'ok' || !data.feedback;
+    feedbackPanel.hidden = !(data.llm?.status === 'ok' || data.feedback_fallback) || !data.feedback;
     evidencePanel.hidden = items.length === 0;
     repairPanel.hidden = steps.length === 0;
     semanticPanel.hidden = notes.length === 0;
@@ -776,6 +870,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (!feedbackPanel.hidden) {
+      feedbackHeading.textContent = data.feedback_fallback ? 'Giải thích theo luật' : 'Giải thích từ model';
       feedback.textContent = data.feedback
         .replace(
           /^(Diagnosis|Why this is wrong|Consequence|Next repair step):[ \t]*(.*)$/gm,
@@ -784,6 +879,15 @@ document.addEventListener('DOMContentLoaded', () => {
         .replace(/^Candidate actions$/gm, feedbackLabels['Candidate actions'])
         .replace(/\n{3,}/g, '\n\n')
         .trim();
+      const sources = data.feedback_sources ?? [];
+      feedbackSources.hidden = sources.length === 0;
+      for (const source of sources) {
+        const detail = source.detail;
+        const description = detail.description ?? (detail.name
+          ? detail.name + ' · ' + detail.status + ' · mong đợi: ' + detail.expected + ' · thực tế: ' + (detail.actual ?? '—')
+          : detail.status ?? source.source_id);
+        appendText(feedbackSourcesList, 'li', '[' + source.id + '] ' + description).title = source.source_id;
+      }
     }
     for (const item of items) {
       const card = document.createElement('div');
@@ -891,11 +995,21 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function renderResult(data) {
+    if (data.mode === 'llm_only') {
+      const success = data.llm.status === 'ok';
+      setStatus(success ? 'Đã phân tích bằng LLM' : 'Model chưa trả kết quả', success ? 'ok' : 'error');
+      const modelName = llmNames[data.llm.backend] + ' · ' + data.llm.model;
+      appendText(summary, 'p', success ? 'LLM-only · ' + modelName + ' · Chỉ đọc mã nguồn'
+        : data.llm_error ?? 'Model chưa trả phản hồi hợp lệ.', 'result-meta');
+      renderDetails(data, []);
+      return;
+    }
     conversationId = data.conversation_id ?? null;
     trackedHintViews = data.history_tracked ? new Set() : null;
     assistantProvider = data.assistant_chat_available ? data.llm : null;
     updateAssistantVisibility();
     renderConceptMap(data.concept_map);
+    renderLearningGraph(data.learning_graph);
     const recommendation = data.learning_path;
     learningPath.hidden = !recommendation;
     learningPathTitle.textContent = recommendation?.title ?? '';

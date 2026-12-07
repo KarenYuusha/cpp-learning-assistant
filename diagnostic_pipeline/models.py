@@ -206,3 +206,5 @@ class DiagnosticReport:
     grading: GradingResult | None = None
     concept_map: ConceptMap | None = None
     issues: list[DiagnosticIssue] = field(default_factory=list)
+    feedback_sources: list[dict] = field(default_factory=list)
+    feedback_fallback: bool = False

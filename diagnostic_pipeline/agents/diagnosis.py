@@ -1,7 +1,9 @@
-from dataclasses import asdict, replace
+from dataclasses import replace
 import logging
 import time
 from typing import List
+
+from neo4j.exceptions import DriverError, Neo4jError
 
 from ..concept_graph import retrieve_concept_map
 from ..evidence_builder import EvidenceBuilder
@@ -11,6 +13,8 @@ from ..interfaces import Analyzer, GraphRepository, LLMClient, SemanticAnalyzer
 from ..llm_client import LLMError
 from ..llm_semantic import BoundedLLMSemanticAnalyzer, EvidenceBoundFeedbackLLM, analyze_and_generate_feedback
 from ..models import DiagnosticReport, DiagnosticRequest
+from ..rag.context_builder import build_sources
+from ..rag.graph_retriever import retrieve_facts
 from ..ranking import BugRankingEngine
 from .grading import AnalyzerRun, run_analyzer
 
@@ -46,6 +50,8 @@ class DiagnosisAgent:
         request: DiagnosticRequest,
         analyzers: dict[int, Analyzer],
         graded_runs: dict[int, AnalyzerRun],
+        *,
+        scaffolding_level: int = 2,
     ) -> DiagnosticReport:
 
         matched_problems = find_matching_problems(request.problem_statement, top_n=3)
@@ -114,6 +120,8 @@ class DiagnosisAgent:
 
         llm_feedback_status = "disabled"
         llm_feedback_error = None
+        feedback_sources = []
+        feedback_fallback = False
         if self.llm_client is None:
             semantic_notes = []
             feedback = f"Detected: {bug_id}" if top_bug else "No high-confidence bug detected."
@@ -121,20 +129,34 @@ class DiagnosisAgent:
             t0 = time.time()
             logger.info("llm.combined.start", extra={"candidates": candidate_bugs, "top_bug": bug_id})
             try:
-                knowledge_graph = asdict(concept_map) if concept_map else None
-                if knowledge_graph is not None:
-                    del knowledge_graph["primary_edges"]
-                semantic_notes, feedback = analyze_and_generate_feedback(
+                graph_args = (evidence_ids, seeds, [bug_id] if bug_id else [])
+                try:
+                    facts = retrieve_facts(self.graph_repository, *graph_args)
+                except (DriverError, Neo4jError):
+                    logger.warning("Graph retrieval for feedback fell back to ontology exports")
+                    facts = retrieve_facts(InMemoryGraphRepository(), *graph_args)
+                sources = build_sources(evidence, grading, facts)
+                if not sources:
+                    raise LLMError("Chưa có nguồn để giải thích kết quả.")
+                semantic_notes, feedback, feedback_sources = analyze_and_generate_feedback(
                     self.llm_client, request, evidence, candidate_bugs, concepts,
                     bug_id, feedback_evidence, explanation, repair_plan,
-                    knowledge_graph=knowledge_graph, grading=grading,
+                    grading=grading, sources=sources, scaffolding_level=scaffolding_level,
                 )
                 llm_feedback_status = "ok"
                 logger.info("llm.combined.finish", extra={"duration_ms": int((time.time() - t0) * 1000), "notes": len(semantic_notes), "chars": len(feedback) if feedback else 0})
             except Exception as error:
                 llm_feedback_status = "error"
                 llm_feedback_error = str(error) if isinstance(error, LLMError) else "Không đọc được phản hồi JSON hợp lệ từ model."
-                semantic_notes, feedback = [], no_feedback
+                semantic_notes = []
+                feedback_fallback = True
+                if explanation and explanation.steps:
+                    count = 1 if scaffolding_level < 3 else 3
+                    feedback = "\n".join(step.text for step in explanation.steps[:count])
+                elif feedback_evidence:
+                    feedback = feedback_evidence[0].description
+                else:
+                    feedback = "Chưa có đủ bằng chứng để xác định nguyên nhân."
                 logger.exception("llm.combined.error", extra={"duration_ms": int((time.time() - t0) * 1000)})
         else:
             t0 = time.time()
@@ -172,6 +194,8 @@ class DiagnosisAgent:
             matched_problems=matched_problems,
             grading=grading,
             concept_map=concept_map,
+            feedback_sources=feedback_sources,
+            feedback_fallback=feedback_fallback,
             debug={
                 'analyzers': [run.debug for run in ordered_runs],
                 'evidence_ids': evidence_ids,
