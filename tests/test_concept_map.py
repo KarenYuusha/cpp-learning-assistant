@@ -4,6 +4,22 @@ from unittest.mock import patch
 from diagnostic_pipeline import DiagnosticPipeline, DiagnosticRequest
 from diagnostic_pipeline.mock_llm import MockLLMClient
 from diagnostic_pipeline.models import EvidenceInstance
+from diagnostic_pipeline.rag.citations import validate_citations
+from diagnostic_pipeline.rag.context_builder import FeedbackSource
+
+
+def test_invalid_citations_are_removed_or_trigger_rule_fallback():
+    import pytest
+
+    sources = [
+        FeedbackSource("EV-01", "grading.test.1", {}),
+        FeedbackSource("KG-01", "concept.c.array | HAS_KNOWLEDGE_POINT | kp.c.array_bounds", {}),
+    ]
+    response = {"diagnosis": "Sai đầu ra [EV-01] [EV-99]", "next_repair_step": "Kiểm tra cận [KG-01]"}
+    assert validate_citations(response, sources, 2) == sources
+    assert "[EV-99]" not in response["diagnosis"]
+    with pytest.raises(ValueError, match="verified citation"):
+        validate_citations({"diagnosis": "Sai đầu ra [EV-99]"}, sources, 2)
 
 
 class ArrayBoundaryAnalyzer:
@@ -30,8 +46,12 @@ def test_hybrid_uses_retrieved_graph_in_model_context():
     )
     assert all(edge.source in nodes and edge.target in nodes for edge in report.concept_map.edges)
     payload = json.loads(create.call_args.kwargs["prompt"])
-    assert payload["knowledge_graph"]["focus_ids"] == report.concept_map.focus_ids
-    assert not any(node["id"] == "concept.c.free" for node in payload["knowledge_graph"]["nodes"])
+    sources = payload["sources"]
+    assert sources[0]["id"] == "EV-01"
+    facts = [source["detail"] for source in sources if source["id"].startswith("KG-")]
+    assert any(fact["subject"] == "concept.c.array" and fact["object"] == "kp.c.array_bounds" for fact in facts)
+    assert not any("concept.c.free" in (fact["subject"], fact["object"]) for fact in facts)
+    assert {source["id"] for source in report.feedback_sources} == {"EV-01", "KG-01"}
 
 
 def test_raw_array_and_vector_prioritize_their_own_bounds():

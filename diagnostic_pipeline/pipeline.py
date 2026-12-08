@@ -54,7 +54,7 @@ class DiagnosticPipeline:
     def llm_client(self) -> LLMClient | None:
         return self.diagnosis_agent.llm_client
 
-    def diagnose(self, request: DiagnosticRequest) -> DiagnosticReport:
+    def diagnose(self, request: DiagnosticRequest, *, scaffolding_level: int = 2) -> DiagnosticReport:
         start = time.monotonic()
         logger.info("pipeline.start", extra={"problem_id": request.problem_id, "has_tests": bool(request.test_cases)})
         runners = {}
@@ -65,7 +65,7 @@ class DiagnosticPipeline:
             else:
                 analyzers[index] = analyzer
         graded_runs = self.grading_agent.grade(request, runners)
-        report = self.diagnosis_agent.diagnose(request, analyzers, graded_runs)
+        report = self.diagnosis_agent.diagnose(request, analyzers, graded_runs, scaffolding_level=scaffolding_level)
         logger.info("pipeline.finish", extra={
             "duration_ms": int((time.monotonic() - start) * 1000),
             "top_bug": report.top_bug.bug_id if report.top_bug else None,

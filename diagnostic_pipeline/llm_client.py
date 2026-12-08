@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 import httpx
 
 
-LLMBackend = Literal["local", "gemini"]
+LLMBackend = Literal["local", "gemini", "deepseek"]
 _GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta"
 _DEFAULT_GEMINI_MODEL = "gemini-3.1-flash-lite"
 _LOCAL_URL = "http://127.0.0.1:11434"
@@ -265,16 +265,74 @@ class GeminiClient:
         return text
 
 
+@dataclass(frozen=True)
+class DeepSeekClient:
+    model: str
+    timeout: float
+    api_key: str = field(repr=False)
+
+    @classmethod
+    def from_env(cls) -> "DeepSeekClient":
+        key = os.getenv("DEEPSEEK_API_KEY", "").strip()
+        if not key:
+            raise LLMConfigurationError("Cần đặt DEEPSEEK_API_KEY trên server để dùng DeepSeek.")
+        model = (os.getenv("DEEPSEEK_MODEL") or "deepseek-flash").strip()
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,199}", model):
+            raise LLMConfigurationError("DEEPSEEK_MODEL không hợp lệ.")
+        return cls(model, _provider_timeout("DEEPSEEK_TIMEOUT_SECONDS"), key)
+
+    def list_models(self) -> list[str]:
+        return [self.model]
+
+    def complete(self, *, instructions: str, prompt: str, max_output_tokens: int,
+                 response_schema: dict | None = None) -> str:
+        system = instructions + "\nTrả lời bằng JSON hợp lệ."
+        if response_schema is not None:
+            system += "\nJSON schema: " + json.dumps(response_schema, ensure_ascii=False)
+        payload = {"model": self.model, "messages": [
+            {"role": "system", "content": system}, {"role": "user", "content": prompt}],
+            "max_tokens": max_output_tokens, "stream": False, "thinking": {"type": "disabled"},
+            "response_format": {"type": "json_object"}}
+        try:
+            with httpx.Client(timeout=self.timeout) as client:
+                response = client.post("https://api.deepseek.com/chat/completions", json=payload,
+                                       headers={"Authorization": f"Bearer {self.api_key}"})
+                response.raise_for_status()
+                data = response.json()
+        except httpx.HTTPStatusError as error:
+            raise LLMError(f"DeepSeek trả HTTP {error.response.status_code}.") from None
+        except httpx.TimeoutException:
+            raise LLMError("DeepSeek phản hồi quá thời gian chờ.") from None
+        except httpx.RequestError:
+            raise LLMError("Không kết nối được với DeepSeek.") from None
+        except ValueError:
+            raise LLMError("DeepSeek trả dữ liệu không hợp lệ.") from None
+        choices = data.get("choices") if isinstance(data, dict) else None
+        choice = choices[0] if isinstance(choices, list) and choices else None
+        if not isinstance(choice, dict) or choice.get("finish_reason") not in (None, "stop"):
+            raise LLMError("DeepSeek chưa hoàn tất phản hồi.")
+        message = choice.get("message")
+        content = message.get("content") if isinstance(message, dict) else None
+        if not isinstance(content, str) or not content.strip():
+            raise LLMError("DeepSeek chưa trả nội dung cho phản hồi.")
+        return content
+
+
 def build_llm_client_from_env(
     *, backend: LLMBackend | None = None, model: str | None = None,
-) -> OllamaClient | GeminiClient | None:
+) -> OllamaClient | GeminiClient | DeepSeekClient | None:
     chosen_backend = backend or os.getenv("LLM_BACKEND") or os.getenv("OLLAMA_BACKEND", "local")
+    if chosen_backend == "deepseek":
+        client = DeepSeekClient.from_env()
+        if model is not None and model != client.model:
+            raise LLMConfigurationError("Model đã chọn phải khớp với DEEPSEEK_MODEL trên server.")
+        return client
     if chosen_backend == "gemini":
         endpoint = GeminiEndpoint.from_env()
         if model is not None and model.removeprefix("models/") != endpoint.model:
             raise LLMConfigurationError("Model đã chọn phải khớp với GEMINI_MODEL trên server.")
         return GeminiClient(endpoint)
     if chosen_backend != "local":
-        raise LLMConfigurationError("LLM_BACKEND phải là local hoặc gemini.")
+        raise LLMConfigurationError("LLM_BACKEND phải là local, gemini hoặc deepseek.")
     chosen_model = (model if model is not None else os.getenv("OLLAMA_MODEL", "")).strip()
     return OllamaClient(OllamaEndpoint.from_env(), chosen_model) if chosen_model else None

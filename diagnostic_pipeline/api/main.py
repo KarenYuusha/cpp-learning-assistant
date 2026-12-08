@@ -1,4 +1,5 @@
 
+import logging
 import os
 import re
 from pathlib import Path
@@ -8,6 +9,7 @@ from fastapi import FastAPI, Header, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from neo4j.exceptions import DriverError, Neo4jError
 from pydantic import BaseModel, Field, StringConstraints
 
 from diagnostic_pipeline import DiagnosticPipeline, DiagnosticRequest, TestCase
@@ -16,19 +18,23 @@ from diagnostic_pipeline.conversation import ConversationStore, FollowUpAnswer
 from diagnostic_pipeline.models import ConceptMap, DiagnosticIssue, GradingResult
 from diagnostic_pipeline.exercise_knowledge_base import EXERCISES, get_problem_by_id
 from diagnostic_pipeline.graph_repository import InMemoryGraphRepository, Neo4jGraphRepository
+from diagnostic_pipeline.learning_graph import GraphSubmission, KGContext, StudentProfile, scoped_id
 from diagnostic_pipeline.llm_client import (
-    GeminiEndpoint, LLMBackend, LLMConfigurationError, LLMError, OllamaEndpoint, build_llm_client_from_env,
+    DeepSeekClient, GeminiEndpoint, LLMBackend, LLMConfigurationError, LLMError, OllamaEndpoint, build_llm_client_from_env,
 )
+from diagnostic_pipeline.llm_only import diagnose_with_llm
 
 from diagnostic_pipeline.agents.learning_path import LearningRecommendation
 from diagnostic_pipeline.profiling.hints import Hint
-from diagnostic_pipeline.profiling.profile import MasteryProfile, ProfileStore, SubmissionHistory
+from diagnostic_pipeline.profiling.profile import MasteryProfile, ProfileStore, SubmissionHistory, submission_status
 from diagnostic_pipeline.tutor import TutorOrchestrator
 
 try:
     from neo4j import GraphDatabase
 except Exception:
     GraphDatabase = None
+
+logger = logging.getLogger(__name__)
 
 
 class TestCasePayload(BaseModel):
@@ -57,6 +63,7 @@ class DiagnoseRequestPayload(BaseModel):
     test_cases: List[TestCasePayload] = Field(default_factory=list)
     problem_id: Optional[str] = None
     llm: LLMSelection | None = None
+    mode: Literal["rule_only", "hybrid", "llm_only"] | None = None
     learner_id: str | None = Field(default=None, min_length=1, max_length=128)
     submission_id: str | None = Field(default=None, min_length=1, max_length=128)
 
@@ -74,16 +81,21 @@ class DiagnoseResponsePayload(BaseModel):
     debug: dict[str, Any]
     grading: GradingResult | None = None
     concept_map: ConceptMap | None = None
+    learning_graph: KGContext = Field(default_factory=KGContext)
+    learning_graph_saved: bool | None = None
+    feedback_sources: list[dict[str, Any]] = Field(default_factory=list)
+    feedback_fallback: bool = False
     mastery: MasteryProfile | None = None
     topic_suggestions: list[str] = Field(default_factory=list)
     hints: list[Hint] = Field(default_factory=list)
     issue_hints: list[list[Hint]] = Field(default_factory=list)
     learning_path: LearningRecommendation | None = None
-    conversation_id: str
+    conversation_id: str | None = None
     history_tracked: bool = False
     assistant_chat_available: bool = False
     llm: LLMResult | None = None
     llm_error: str | None = None
+    mode: Literal["rule_only", "hybrid", "llm_only"] = "rule_only"
 
 
 class AssistantChatRequest(BaseModel):
@@ -148,7 +160,8 @@ def health() -> dict[str, Any]:
     return {
         "status": "ok",
         "llm_mode": "per-request",
-        "llm_configured": gemini_configured or bool(os.getenv("OLLAMA_LOCAL_URL", "").strip()),
+        "llm_configured": gemini_configured or bool(os.getenv("DEEPSEEK_API_KEY", "").strip()) or bool(os.getenv("OLLAMA_LOCAL_URL", "").strip()),
+        "deepseek_configured": bool(os.getenv("DEEPSEEK_API_KEY", "").strip()),
         "gemini_configured": gemini_configured,
         "neo4j_mode": os.getenv("USE_NEO4J", "true"),
     }
@@ -157,7 +170,7 @@ def health() -> dict[str, Any]:
 @app.get("/llm/models/{backend}")
 def llm_models(backend: LLMBackend) -> dict[str, list[str]]:
     try:
-        endpoint = GeminiEndpoint.from_env() if backend == "gemini" else OllamaEndpoint.from_env()
+        endpoint = DeepSeekClient.from_env() if backend == "deepseek" else GeminiEndpoint.from_env() if backend == "gemini" else OllamaEndpoint.from_env()
         models = endpoint.list_models()
     except LLMConfigurationError as error:
         raise HTTPException(status_code=503, detail=str(error)) from None
@@ -220,6 +233,21 @@ def learner_skill_profile(
     return profiles.skill_profile(learner_id)
 
 
+@app.get("/learner/graph-profile", response_model=StudentProfile)
+def student_graph_profile(
+    response: Response,
+    learner_id: Annotated[str, Header(alias="X-Learner-ID", min_length=1, max_length=128)],
+) -> StudentProfile:
+    response.headers["Cache-Control"] = "no-store"
+    try:
+        profile = graph_repository.get_student_profile(scoped_id(learner_id))
+    except (DriverError, Neo4jError):
+        raise HTTPException(status_code=503, detail="Chưa đọc được hồ sơ từ đồ thị.") from None
+    if profile is None:
+        raise HTTPException(status_code=404, detail="Chưa có hồ sơ trong đồ thị.")
+    return profile
+
+
 @app.get("/exercises/{problem_id}/history")
 def exercise_history(
     problem_id: str,
@@ -234,6 +262,26 @@ def exercise_history(
 
 @app.post("/diagnose", response_model=DiagnoseResponsePayload)
 def diagnose(payload: DiagnoseRequestPayload) -> DiagnoseResponsePayload:
+    mode = payload.mode or ("hybrid" if payload.llm else "rule_only")
+    selection = payload.llm if mode != "rule_only" else None
+    if mode != "rule_only" and selection is None:
+        raise HTTPException(status_code=422, detail="Hãy chọn nhà cung cấp và model.")
+    if mode == "llm_only":
+        try:
+            model_client = build_llm_client_from_env(backend=selection.backend, model=selection.model)
+            if model_client is None:
+                raise LLMConfigurationError("Hãy chọn model.")
+            result = diagnose_with_llm(model_client, payload.problem_statement, payload.source_code)
+            feedback = f"Diagnosis: {result.diagnosis}\nNext repair step: {result.next_step}"
+            error = None
+        except LLMError as exc:
+            feedback, error = "", str(exc)
+        return DiagnoseResponsePayload(
+            mode="llm_only", top_bug=None, confidence=None, feedback=feedback, evidence=[],
+            semantic_notes=[], repair_plan=None, alternatives=[], matched_problems=[], debug={},
+            llm=LLMResult(backend=selection.backend, model=selection.model, status="error" if error else "ok"),
+            llm_error=error,
+        )
     request = DiagnosticRequest(
         problem_statement=payload.problem_statement,
         source_code=payload.source_code,
@@ -255,9 +303,9 @@ def diagnose(payload: DiagnoseRequestPayload) -> DiagnoseResponsePayload:
     active_pipeline = pipeline
     llm_config_error = None
     model_client = None
-    if payload.llm:
+    if selection:
         try:
-            model_client = build_llm_client_from_env(backend=payload.llm.backend, model=payload.llm.model)
+            model_client = build_llm_client_from_env(backend=selection.backend, model=selection.model)
         except LLMConfigurationError as error:
             llm_config_error = str(error)
         if model_client:
@@ -267,6 +315,43 @@ def diagnose(payload: DiagnoseRequestPayload) -> DiagnoseResponsePayload:
         request, learner_id=payload.learner_id, submission_id=payload.submission_id,
     )
     report = result.report
+    bugs: dict[str, float] = {}
+    if report.top_bug:
+        bugs[report.top_bug.bug_id] = report.top_bug.score
+    for issue in report.issues:
+        bugs[issue.bug_id] = max(issue.score, bugs.get(issue.bug_id, 0))
+
+    concept_ids = list(report.debug.get("concept_ids", []))
+    rules = InMemoryGraphRepository.PROBLEM_RULES.get(result.exercise.problem_id) if result.exercise else None
+    assessed_concepts = (rules["algorithm"],) if rules else ()
+    graph_args = ([item.evidence_id for item in report.evidence], [*assessed_concepts, *concept_ids], list(bugs))
+    try:
+        learning_graph = graph_repository.get_learning_subgraph(*graph_args)
+    except (DriverError, Neo4jError) as error:
+        logger.warning("Learning graph read failed (%s)", type(error).__name__)
+        learning_graph = InMemoryGraphRepository().get_learning_subgraph(*graph_args)
+
+    graph_saved = None
+    tracked_exercise = result.exercise if result.history_id is not None else None
+    if payload.learner_id and payload.submission_id and (tracked_exercise or payload.problem_id is None):
+        is_sample = result.is_sample
+        status = submission_status(report)
+        mastery_passed = None
+        if is_sample and status == "passed" and not bugs:
+            mastery_passed = True
+        elif is_sample and status in {"wrong_output", "timeout", "runtime_error"} and bugs:
+            mastery_passed = False
+        submission = GraphSubmission(
+            payload.submission_id, tracked_exercise.problem_id if tracked_exercise else None,
+            status, is_sample, assessed_concepts,
+            tuple(bugs.items()), result.hints[0].level if result.hints else None, mastery_passed,
+        )
+        try:
+            graph_repository.save_submission(scoped_id(payload.learner_id), submission)
+            graph_saved = True
+        except (DriverError, Neo4jError) as error:
+            logger.warning("Learning graph write failed (%s)", type(error).__name__)
+            graph_saved = False
     assistant = AssistantChat(model_client, request, report) if model_client else None
     topics = set()
     if not result.exercise:
@@ -282,6 +367,7 @@ def diagnose(payload: DiagnoseRequestPayload) -> DiagnoseResponsePayload:
         if re.search(r"\b(?:int|long|float|double|char|bool)\s+\w+\s*\[", request.source_code):
             topics.add("Mảng")
     return DiagnoseResponsePayload(
+        mode=mode,
         top_bug=report.top_bug.bug_id if report.top_bug else None,
         confidence=report.top_bug.score if report.top_bug else None,
         feedback=report.natural_language_feedback,
@@ -324,6 +410,10 @@ def diagnose(payload: DiagnoseRequestPayload) -> DiagnoseResponsePayload:
         debug=report.debug,
         grading=report.grading,
         concept_map=report.concept_map,
+        learning_graph=learning_graph,
+        learning_graph_saved=graph_saved,
+        feedback_sources=report.feedback_sources,
+        feedback_fallback=report.feedback_fallback,
         mastery=result.mastery,
         topic_suggestions=sorted(topics),
         hints=result.hints,
@@ -334,10 +424,10 @@ def diagnose(payload: DiagnoseRequestPayload) -> DiagnoseResponsePayload:
         history_tracked=result.history_id is not None,
         llm_error=llm_config_error or report.debug.get("llm_feedback_error"),
         llm=LLMResult(
-            backend=payload.llm.backend,
-            model=payload.llm.model,
+            backend=selection.backend,
+            model=selection.model,
             status="ok" if report.debug.get("llm_feedback_status") == "ok" else "error",
-        ) if payload.llm else None,
+        ) if selection else None,
     )
 
 

@@ -13,6 +13,7 @@ Repo mã nguồn công khai và quyền truy cập ứng dụng đang chạy là
 | Khóa Gemini | `GEMINI_API_KEY` trong môi trường của server hoặc `.env.llm` cục bộ |
 | Mật khẩu Neo4j | `.env` cục bộ |
 | Tiến độ, lịch sử và lượt xem gợi ý | SQLite theo `KE_UNI_PROFILE_DB` hoặc thư mục trạng thái mặc định |
+| Lượt nộp và mastery theo thuật toán | Neo4j khi được bật, gồm mã hồ sơ đã băm, mã lượt, kết quả, nhãn lỗi và mức gợi ý ban đầu |
 | Báo cáo hồ sơ, log chạy ứng dụng và tài liệu môn học | Thư mục riêng ngoài bản xuất công khai |
 
 Giữ tệp môi trường, SQLite, các bản xuất dữ liệu học tập, log và khóa ngoài Git. Các tệp `.env.example` và `.env.llm.example` chỉ chứa cấu hình mẫu. Khi chọn Gemini, dùng mã nguồn được phép gửi đến nhà cung cấp.

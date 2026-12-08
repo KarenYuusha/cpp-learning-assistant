@@ -52,7 +52,8 @@ def test_gemini_model_listing_and_hybrid_fallback(monkeypatch, reason, error):
         assert request.url.path == f"/v1beta/models/{MODEL}:generateContent"
         body = json.loads(request.content)
         assert body["systemInstruction"]["parts"][0]["text"]
-        assert json.loads(body["contents"][0]["parts"][0]["text"])["source_code"] == PAYLOAD["source_code"]
+        context = json.loads(body["contents"][0]["parts"][0]["text"])
+        assert context["source_code"] == PAYLOAD["source_code"]
         config = body["generationConfig"]
         assert config["responseMimeType"] == "application/json"
         assert "diagnosis" in config["responseJsonSchema"]["required"]
@@ -61,7 +62,9 @@ def test_gemini_model_listing_and_hybrid_fallback(monkeypatch, reason, error):
         if reason == "unauthorized":
             return httpx.Response(401, json={"error": {"message": KEY}})
         answer = "{ malformed" if reason == "invalid JSON" else json.dumps({
-            "diagnosis": "Gemini test reply", "semantic_notes": [],
+            "diagnosis": "Gemini test reply " + " ".join(
+                f"[{source['id']}]" for source in context["sources"] if source["id"] in {"EV-01", "KG-01"}
+            ), "semantic_notes": [],
         })
         return httpx.Response(200, json={"candidates": [{
             "finishReason": "STOP" if reason == "invalid JSON" else reason, "content": {"parts": [

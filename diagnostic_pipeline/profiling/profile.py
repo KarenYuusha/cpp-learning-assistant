@@ -30,7 +30,7 @@ class SubmissionHistory:
     hint_views: list[HintView] = field(default_factory=list)
 
 
-def _submission_status(report: DiagnosticReport) -> str:
+def submission_status(report: DiagnosticReport) -> str:
     grading = report.grading
     if not grading:
         return "not_run"
@@ -167,7 +167,7 @@ class ProfileStore:
         self, learner_id: str, submission_id: str, report: DiagnosticReport, exercise: ProblemKnowledge,
         *, is_sample: bool,
     ) -> tuple[MasteryProfile, int | None]:
-        status = _submission_status(report)
+        status = submission_status(report)
         comparable = is_sample and status in {"passed", "wrong_output"}
         labels = [[issue.bug_id, *issue.related_bug_ids] for issue in report.issues]
         if not labels and report.top_bug:

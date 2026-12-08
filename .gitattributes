@@ -2,3 +2,4 @@
 /doc export-ignore
 /presentation export-ignore
 /project.md export-ignore
+*.sh text eol=lf

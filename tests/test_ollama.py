@@ -30,7 +30,9 @@ def ollama_requests(monkeypatch):
             names = ["local-coder:small", "standard:latest", "remote:cloud", "proxy-cloud:latest"]
             return httpx.Response(200, json={"models": [{"name": name} for name in names]})
         assert request.url.path == "/api/chat"
-        result = {"diagnosis": "Ollama test reply", "semantic_notes": []}
+        sources = json.loads(body["messages"][-1]["content"]).get("sources", [])
+        refs = " ".join(f"[{source['id']}]" for source in sources if source["id"] in {"EV-01", "KG-01"})
+        result = {"diagnosis": f"Ollama test reply {refs}", "semantic_notes": []}
         return httpx.Response(200, json={"message": {"content": json.dumps(result)}})
 
     client = httpx.Client

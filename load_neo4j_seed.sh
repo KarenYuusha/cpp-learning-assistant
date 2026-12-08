@@ -11,6 +11,7 @@ SEED_FILES=(
   "repairs/neo4j_repair_ontology_seed.cypher"
   "problems/neo4j_problem_rules_seed.cypher"
   "problems/neo4j_algorithm_specific_rules_seed.cypher"
+  "problems/neo4j_learner_seed.cypher"
 )
 
 function wait_for_neo4j() {
